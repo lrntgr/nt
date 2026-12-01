@@ -1,0 +1,6 @@
+[tools]
+shellcheck = "0.11.0"
+shfmt = "3.14.1"
+bashly = { version = "2.0.0", depends = ["ruby"] }
+bats = "1.14.0"
+ruby = "4.0.10"
