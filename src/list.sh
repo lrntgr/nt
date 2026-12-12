@@ -1,0 +1,51 @@
+## nt list - list note files under NT_DIR
+
+# Get the working directory
+local dir
+dir="$(realpath "$(nt_dir)")"
+if [[ ! -d "${dir}" ]]; then
+  printf 'nt: notes directory not found: %s\n' "${dir}" >&2
+  return 1
+fi
+
+local expression="${args["expression"]:-}"
+local no_match="${args["--no-match"]:-}"
+
+if [[ -n "${no_match}" && -z "${expression}" ]]; then
+  printf 'nt: --no-match requires an expression\n' >&2
+  return 1
+fi
+
+# Get an array of note files
+local -a files
+mapfile -t files < <(nt_list_files "${deps["file_finder"]}" "${dir}")
+[[ "${#files[@]}" -eq 0 ]] && return 0
+
+# Convert to paths relative to NT_DIR
+local -a paths
+mapfile -t paths < <(realpath --relative-to="${dir}" "${files[@]}")
+
+# Filter byexpression
+local -a matches
+if [[ -n "${expression}" ]]; then
+  local cmd_match=("${deps["matcher"]}")
+  [[ -n "${no_match}" ]] && cmd_match+=(-v)
+  cmd_match+=("${expression}")
+  mapfile -t matches < <(printf '%s\n' "${paths[@]}" | "${cmd_match[@]}")
+else
+  matches=("${paths[@]}")
+fi
+
+# Print, filtering hidden files
+local path
+for path in "${matches[@]}"; do
+  if [[ "${args["--hidden"]}" != "1" ]] && nt_is_hidden "${path}"; then
+    continue
+  fi
+
+  if [[ "${args["--absolute"]}" == "1" ]]; then
+    printf '%s\n' "$(realpath "${dir}/${path}")"
+  else
+    printf '%s\n' "${path}"
+  fi
+done

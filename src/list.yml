@@ -1,0 +1,34 @@
+name: list
+help: List note files under NT_DIR
+filename: list.sh
+
+dependencies:
+  file_finder:
+    command: [fd, find]
+    help: Install 'fd' or use the standard 'find'
+  matcher:
+    command: [rg, grep]
+    help: Install 'rg' or use the standard 'grep'
+
+args:
+- name: expression
+  help: Filter note files by path expression
+
+flags:
+- long: --absolute
+  short: -a
+  help: Print absolute paths
+
+- long: --hidden
+  help: Include hidden files (dotfiles)
+
+- long: --no-match
+  short: -M
+  help: Invert the expression (list files that do not match)
+
+examples:
+- nt list
+- nt list --absolute
+- nt list --hidden
+- nt list -- foo
+- nt list --no-match -- foo

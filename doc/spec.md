@@ -21,3 +21,6 @@ Lists all note files under `NT_DIR`.
 - one note per line, in human-friendly order (alphabetical, with numeric ordering)
 - paths are relative to `NT_DIR` by default; absolute with `--absolute`
 - `--hidden` also includes hidden files (dotfiles)
+- an optional expression, given directly or after `--`, filters the listing: only note files whose path matches the expression are shown
+- `--no-match` (short `-M`) inverts the expression: only note files whose path does not match the expression are shown
+- the expression is matched with `rg` when available, otherwise `grep`

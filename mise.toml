@@ -4,3 +4,30 @@ shfmt = "3.14.1"
 bashly = { version = "2.0.0", depends = ["ruby"] }
 bats = "1.14.0"
 ruby = "4.0.10"
+
+[settings]
+jobs = 1
+
+[tasks.check]
+alias = "c"
+description = "Validate, generate, then run shellcheck"
+run = "bashly validate && bashly generate && shellcheck nt"
+
+[tasks.default]
+description = "Run format, check, and generate"
+depends = ["format", "check", "generate"]
+
+[tasks.format]
+alias = "f"
+description = "Format shell sources with shfmt"
+run = "shfmt -w -i 2 src"
+
+[tasks.generate]
+alias = "g"
+description = "Generate the nt script"
+run = "bashly generate"
+
+[tasks.watch]
+alias = "w"
+description = "Regenerate nt on source changes"
+run = "bashly generate --watch"
