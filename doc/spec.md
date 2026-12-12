@@ -1,0 +1,23 @@
+# `nt` (aka. "Note Tracker") specification
+
+## General
+
+- `nt` is distributed as a single Bash script
+- `nt` manages text notes (plain files)
+- `nt` reuses standard command-line tools (e.g. `find`, `grep`, `cat`, `sed`), preferring modern alternatives when available (e.g. `fd`, `rg`, `bat`)
+- `nt` stores all notes under a single root directory, `NT_DIR`, resolved in this order:
+    1. `${NT_DIR}`, if set
+    2. the nearest `.nt/` directory found by walking up from the current working directory
+    3. an XDG-compliant location (e.g. `~/.local/share/nt/`)
+- `nt` is organized into sub-commands, each with its own scope and options
+    - options are long (`--foo-bar`) with short lowercase single-letter aliases (`-f`)
+    - negated options use `--no-foo-bar` and an uppercase short alias (`-F`)
+    - options and behavior must be consistent across sub-commands
+
+## `nt list`
+
+Lists all note files under `NT_DIR`.
+
+- one note per line, in human-friendly order (alphabetical, with numeric ordering)
+- paths are relative to `NT_DIR` by default; absolute with `--absolute`
+- `--hidden` also includes hidden files (dotfiles)
