@@ -361,12 +361,14 @@ nt_task_fix_file() {
   printf '%s\n' "${out[@]}" >"${file}" || return 1
 }
 
-## Set the status field in a task note header
+## Set a field in a task note header, adding it if missing
 ## ${1}: task file path
-## ${2}: new status value
-nt_task_set_status() {
+## ${2}: field name
+## ${3}: field value
+nt_task_set_field() {
   local -r file="${1}"
-  local -r new_status="${2}"
+  local -r field="${2}"
+  local -r value="${3}"
   local -a lines=()
   mapfile -t lines <"${file}"
 
@@ -389,16 +391,23 @@ nt_task_set_status() {
   local found=0 line
   for ((i = 1; i < closing; i++)); do
     line="${lines[i]}"
-    if [[ "${line}" == status:* ]]; then
-      line="status: ${new_status}"
+    if [[ "${line}" == "${field}:"* ]]; then
+      line="${field}: ${value}"
       found=1
     fi
     out+=("${line}")
   done
-  [[ "${found}" -eq 0 ]] && out+=("status: ${new_status}")
+  [[ "${found}" -eq 0 ]] && out+=("${field}: ${value}")
   out+=(---)
   [[ $((closing + 1)) -lt "${#lines[@]}" ]] && out+=("${lines[@]:closing+1}")
   printf '%s\n' "${out[@]}" >"${file}" || return 1
+}
+
+## Set the status field in a task note header
+## ${1}: task file path
+## ${2}: new status value
+nt_task_set_status() {
+  nt_task_set_field "${1}" "status" "${2}"
 }
 
 ## Print tab-separated status and priority from a task note header

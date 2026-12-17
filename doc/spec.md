@@ -97,7 +97,7 @@ Removes note files under `NT_DIR`, with aliases `rm` and `r`.
 
 Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automatically when needed.
 
-- task sub-commands have single-letter aliases: `l`, `a`, `e`, `m`, `s`, `r`, `c`, `x`, `o`
+- task sub-commands have single-letter aliases: `l`, `a`, `e`, `b`, `m`, `s`, `r`, `c`, `x`, `o`
 - `nt task add` (alias `nt task new`) creates a task note
 - `nt task list` lists tasks under `@task`, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression; it is the default when `nt task` is run without a sub-command
     - by default shows `TASK`, `STATUS`, and `PRIORITY` columns
@@ -107,6 +107,7 @@ Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automa
 - task selection commands (`show`, `edit`, `move`, `remove`, `check`) pick from `nt task list`: table rows by default so `fzf` displays and searches status and priority, or plain paths with `--no-table` (short `-T`); they exclude `CLOSED` tasks unless `--closed` (short `-c`) is given, and `--only-closed` selects only `CLOSED` tasks
 - `nt task show` behaves like `nt show @task`, forwarding show options
 - `nt task edit` behaves like `nt edit @task`, forwarding edit options
+- `nt task bump` (short `nt task b`) raises or lowers the priority of picked tasks by an optional amount (default `+10`, negative allowed) and an optional filter expression
 - `nt task move` (aliases `nt task mv` and `nt task m`) behaves like `nt move @task`, forwarding move options
 - `nt task close` (short `nt task x`) picks from `nt task list --no-table` (non-closed tasks) and sets their status to `CLOSED`, asking for Y/N confirmation per task unless `--yes` (short `-y`) is given
 - `nt task open` (short `nt task o`) picks from `nt task list --no-table --only-closed` and sets the selected task statuses to `OPENED`
