@@ -162,6 +162,18 @@ nt_strip_metadata() {
   ' "${1}"
 }
 
+## Print tab-separated status and priority from a task note header
+## ${1}: task file path
+nt_task_metadata() {
+  awk '
+    NR == 1 && $0 == "---" { in_header = 1; next }
+    in_header && $0 == "---" { exit }
+    in_header && /^status:/ { sub(/^status:[[:space:]]*/, ""); status = $0 }
+    in_header && /^priority:/ { sub(/^priority:[[:space:]]*/, ""); priority = $0 }
+    END { print status "\t" priority }
+  ' "${1}"
+}
+
 ## Print the absolute path of a note listed by 'nt list'
 ## ${1}: note path from 'nt list'
 ## ${2}: notes root directory

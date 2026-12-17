@@ -100,6 +100,8 @@ Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automa
 - task sub-commands have single-letter aliases: `l`, `a`, `e`, `m`, `s`, `r`
 - `nt task add` (alias `nt task new`) creates a task note and is the default when `nt task` is run without a sub-command
 - `nt task list` behaves like `nt list @task` and forwards `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression
+    - by default shows `STATUS`, `PRIORITY`, and `TASK` columns
+    - `--no-table` (short `-T`) prints plain note paths like `nt list`
 - `nt task show` behaves like `nt show @task`, forwarding show options
 - `nt task edit` behaves like `nt edit @task`, forwarding edit options
 - `nt task move` (aliases `nt task mv` and `nt task m`) behaves like `nt move @task`, forwarding move options

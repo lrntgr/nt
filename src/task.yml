@@ -25,9 +25,14 @@ commands:
     short: -M
     help: Invert the expression (list tasks that do not match)
 
+  - long: --no-table
+    short: -T
+    help: Print plain note paths instead of a table
+
   examples:
   - nt task list
   - nt task list --absolute
+  - nt task list --no-table
   - nt task list -- foo
   - nt task list --no-match -- foo
 
