@@ -62,8 +62,33 @@ nt_select_notes() {
   mapfile -t listed <<<"${output}"
 
   if [[ "${args["--all"]}" != "1" && "${#listed[@]}" -gt 1 ]] && command -v fzf >/dev/null 2>&1; then
+    local -a fzf_args=(-m)
+    if [[ "${args["--no-preview"]}" != "1" ]]; then
+      local -a preview_args=(show --all --no-preview)
+      [[ "${args["--absolute"]:-}" == "1" ]] && preview_args+=(--absolute)
+      [[ "${args["--hidden"]:-}" == "1" ]] && preview_args+=(--hidden)
+      [[ "${args["--enclose"]:-}" == "1" ]] && preview_args+=(--enclose)
+      [[ "${args["--no-bat"]:-}" == "1" ]] && preview_args+=(--no-bat)
+
+      local preview path_expr
+      printf -v preview '%q ' "${nt}" "${preview_args[@]}" --
+      path_expr='{}'
+      if [[ "${args["--absolute"]}" == "1" ]]; then
+        local quoted_dir
+        printf -v quoted_dir '%q' "$(realpath "$(nt_dir)")"
+        path_expr="\"\$(realpath --relative-to=${quoted_dir} {})\""
+      fi
+      # Build an fzf preview command calling 'nt show' on the exact selected path
+      preview+="\"^\$(printf '%s' "
+      preview+="${path_expr}"
+      # Anchor the path and escape regex metacharacters with sed, so 'nt list'
+      # (which filters with rg/grep) matches only this note and not substrings
+      preview+=" | sed 's/[][\\\\.^\$*+?(){|}]/\\\\&/g')\$\""
+      fzf_args+=(--preview "${preview}")
+    fi
+
     local picked
-    picked="$(printf '%s\n' "${listed[@]}" | fzf -m)" || return 0
+    picked="$(printf '%s\n' "${listed[@]}" | fzf "${fzf_args[@]}")" || return 0
     printf '%s\n' "${picked}"
   else
     printf '%s\n' "${listed[@]}"

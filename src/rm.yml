@@ -22,6 +22,10 @@ flags:
   short: -M
   help: Invert the expression (remove files that do not match)
 
+- long: --no-preview
+  short: -P
+  help: Disable the fzf preview
+
 - long: --quiet
   short: -q
   help: Do not print where removed notes were saved
@@ -34,6 +38,7 @@ examples:
 - nt rm
 - nt rm --all
 - nt rm --yes
+- nt rm --no-preview
 - nt rm --quiet
 - nt rm --hidden
 - nt rm -- foo

@@ -34,6 +34,7 @@ Prints the content of note files under `NT_DIR`, via `bat` or `cat`.
 
 - uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise shows all listed notes
+    - the `fzf` picker shows a preview via `nt show` unless `--no-preview` (short `-P`) is given
 - `--all` skips `fzf` picking and shows every listed note
 - renders content with `bat`, falling back to `cat`
     - `bat` only highlights content: no header, line numbers, or grid (`--style=plain`)
@@ -48,6 +49,7 @@ Edits note files under `NT_DIR`, using `${VISUAL}` or `${EDITOR}`.
 
 - uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
+    - the `fzf` picker shows a preview via `nt show` unless `--no-preview` (short `-P`) is given
 - `--all` skips `fzf` picking and selects every listed note
 - opens each picked note one at a time by default
 - `--batch` (short `-b`) opens all picked notes at once
@@ -68,6 +70,7 @@ Removes note files under `NT_DIR`.
 
 - uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
+    - the `fzf` picker shows a preview via `nt show` unless `--no-preview` (short `-P`) is given
 - `--all` skips `fzf` picking and selects every listed note
 - asks for a Y/N confirmation before removing each picked note
 - `--yes` (short `-y`) assumes positive confirmation

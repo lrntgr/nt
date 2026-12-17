@@ -35,6 +35,10 @@ flags:
   short: -M
   help: Invert the expression (show files that do not match)
 
+- long: --no-preview
+  short: -P
+  help: Disable the fzf preview
+
 - long: --visual
   help: Show with VISUAL or EDITOR in read-only mode
 
@@ -45,6 +49,7 @@ examples:
 - nt show --enclose
 - nt show --hidden
 - nt show --no-bat
+- nt show --no-preview
 - nt show --visual
 - nt show -- foo
 - nt show --no-match -- foo

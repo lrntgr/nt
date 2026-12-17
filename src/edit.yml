@@ -26,12 +26,17 @@ flags:
   short: -M
   help: Invert the expression (edit files that do not match)
 
+- long: --no-preview
+  short: -P
+  help: Disable the fzf preview
+
 examples:
 - nt edit
 - nt edit --absolute
 - nt edit --all
 - nt edit --batch
 - nt edit --hidden
+- nt edit --no-preview
 - nt edit -- foo
 - nt edit --no-match -- foo
 - nt edit @foo

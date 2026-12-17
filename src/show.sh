@@ -42,6 +42,7 @@ for path in "${picked[@]}"; do
   elif [[ "${renderer_name}" == "bat" ]]; then
     # Keep 'bat' decorations off, and highlight Markdown notes
     local -a bat_args=(--style=plain)
+    [[ -n "${FZF_PREVIEW_LINES:-}" ]] && bat_args+=(--color=always)
     [[ "${fullpath}" == *.md ]] && bat_args+=(--language markdown)
     "${renderer}" "${bat_args[@]}" "${fullpath}"
   else
