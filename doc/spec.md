@@ -31,6 +31,7 @@ Prints the content of note files under `NT_DIR`, via `bat` or `cat`.
 
 - uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression after `--`
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise shows all listed notes
+- `--all` skips `fzf` picking and shows every listed note
 - renders content with `bat`, falling back to `cat`
     - `bat` only highlights content: no header, line numbers, or grid (`--style=plain`)
     - `.md` notes are highlighted as Markdown
@@ -44,6 +45,7 @@ Edits note files under `NT_DIR`, using `${VISUAL}` or `${EDITOR}`.
 
 - uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression after `--`
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
+- `--all` skips `fzf` picking and selects every listed note
 - opens each picked note one at a time by default
 - `--batch` (short `-b`) opens all picked notes at once
 

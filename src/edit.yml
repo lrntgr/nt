@@ -11,6 +11,9 @@ flags:
   short: -a
   help: Print absolute paths
 
+- long: --all
+  help: Edit all listed notes without fzf picking
+
 - long: --batch
   short: -b
   help: Open all picked notes at once
@@ -25,6 +28,7 @@ flags:
 examples:
 - nt edit
 - nt edit --absolute
+- nt edit --all
 - nt edit --batch
 - nt edit --hidden
 - nt edit -- foo

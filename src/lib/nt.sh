@@ -61,7 +61,7 @@ nt_select_notes() {
   local -a listed
   mapfile -t listed <<<"${output}"
 
-  if [[ "${#listed[@]}" -gt 1 ]] && command -v fzf >/dev/null 2>&1; then
+  if [[ "${args["--all"]}" != "1" && "${#listed[@]}" -gt 1 ]] && command -v fzf >/dev/null 2>&1; then
     local picked
     picked="$(printf '%s\n' "${listed[@]}" | fzf -m)" || return 0
     printf '%s\n' "${picked}"

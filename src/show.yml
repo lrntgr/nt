@@ -16,6 +16,9 @@ flags:
   short: -a
   help: Print absolute paths
 
+- long: --all
+  help: Show all listed notes without fzf picking
+
 - long: --enclose
   short: -e
   help: Enclose content with a header and footer
@@ -37,6 +40,7 @@ flags:
 examples:
 - nt show
 - nt show --absolute
+- nt show --all
 - nt show --enclose
 - nt show --hidden
 - nt show --no-bat
