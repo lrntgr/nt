@@ -1,0 +1,40 @@
+name: rm
+alias: r
+help: Remove note files under NT_DIR
+filename: rm.sh
+
+args:
+- name: expression
+  help: Filter note files by path expression
+
+flags:
+- long: --absolute
+  short: -a
+  help: Print absolute paths
+
+- long: --all
+  help: Remove all listed notes without fzf picking
+
+- long: --hidden
+  help: Include hidden files (dotfiles)
+
+- long: --no-match
+  short: -M
+  help: Invert the expression (remove files that do not match)
+
+- long: --quiet
+  short: -q
+  help: Do not print where removed notes were saved
+
+- long: --yes
+  short: -y
+  help: Assume yes for all confirmations
+
+examples:
+- nt rm
+- nt rm --all
+- nt rm --yes
+- nt rm --quiet
+- nt rm --hidden
+- nt rm -- foo
+- nt rm --no-match -- foo

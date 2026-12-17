@@ -6,4 +6,5 @@ commands:
 - import: src/add.yml
 - import: src/edit.yml
 - import: src/list.yml
+- import: src/rm.yml
 - import: src/show.yml

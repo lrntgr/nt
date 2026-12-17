@@ -57,3 +57,16 @@ Creates a new note file under `NT_DIR` and edits it with `${VISUAL}` or `${EDITO
 - with no arguments, uses a UTC timestamp (e.g. `20261220_231105.md`); if that filename already exists, waits for the next second and retries
 - arguments may be given after `--`
 - `--no-edit` (short `-E`) only creates the file, without opening the editor
+
+## `nt rm`
+
+Removes note files under `NT_DIR`.
+
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression after `--`
+- if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
+- `--all` skips `fzf` picking and selects every listed note
+- asks for a Y/N confirmation before removing each picked note
+- `--yes` (short `-y`) assumes positive confirmation
+- removed notes are first copied to `${TMPDIR:-/tmp}/nt`, preserving their path relative to `NT_DIR`, then deleted
+- prints that directory when at least one note was removed
+- `--quiet` (short `-q`) suppresses that output
