@@ -1,0 +1,23 @@
+name: add
+help: Create and edit a new note file under NT_DIR
+filename: add.sh
+
+args:
+- name: name
+  help: Note name words (defaults to a UTC timestamp)
+  repeatable: true
+
+flags:
+- long: --no-edit
+  short: -E
+  help: Only create the note file, do not edit it
+
+- long: --no-markdown
+  short: -M
+  help: Do not add the '.md' suffix to the filename
+
+examples:
+- nt add
+- nt add foo bar toto
+- nt add -- super nickel
+- nt add --no-edit --no-markdown foo bar

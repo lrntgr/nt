@@ -46,3 +46,12 @@ Edits note files under `NT_DIR`, using `${VISUAL}` or `${EDITOR}`.
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
 - opens each picked note one at a time by default
 - `--batch` (short `-b`) opens all picked notes at once
+
+## `nt add`
+
+Creates a new note file under `NT_DIR` and edits it with `${VISUAL}` or `${EDITOR}`.
+
+- filename words are joined with `_` and end with `.md` unless `--no-markdown` (short `-M`) is given (e.g. `nt add foo bar toto` creates `foo_bar_toto.md`)
+- with no arguments, uses a UTC timestamp (e.g. `20261220_231105.md`); if that filename already exists, waits for the next second and retries
+- arguments may be given after `--`
+- `--no-edit` (short `-E`) only creates the file, without opening the editor
