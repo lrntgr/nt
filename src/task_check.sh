@@ -1,6 +1,10 @@
 ## nt task check - check task note headers under the @task book
 
 # Target the @task book for selection
+export NT_TASK_SELECT=1
+[[ "${args["--closed"]}" == "1" ]] && export NT_TASK_CLOSED=1
+[[ "${args["--only-closed"]}" == "1" ]] && export NT_TASK_ONLY_CLOSED=1
+[[ "${args["--no-table"]}" == "1" ]] && export NT_TASK_NO_TABLE=1
 args["expression"]="@task ${args["expression"]:-}"
 
 local output

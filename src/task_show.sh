@@ -1,5 +1,10 @@
 ## nt task show - show task notes under the @task book
 
+export NT_TASK_SELECT=1
+[[ "${args["--closed"]}" == "1" ]] && export NT_TASK_CLOSED=1
+[[ "${args["--only-closed"]}" == "1" ]] && export NT_TASK_ONLY_CLOSED=1
+[[ "${args["--no-table"]}" == "1" ]] && export NT_TASK_NO_TABLE=1
+
 local -a show_args=()
 [[ "${args["--all"]}" == "1" ]] && show_args+=(--all)
 [[ "${args["--enclose"]}" == "1" ]] && show_args+=(--enclose)

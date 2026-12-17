@@ -101,18 +101,41 @@ nt_select_notes() {
   [[ "${args["--no-match"]}" == "1" ]] && list_args+=(--no-match)
   [[ "${args["--absolute"]}" == "1" ]] && list_args+=(--absolute)
   [[ "${args["--hidden"]}" == "1" ]] && list_args+=(--hidden)
+  local -a words=()
   if [[ -n "${args["expression"]:-}" ]]; then
-    local -a words=()
     eval "words=(${args["expression"]})"
-    list_args+=(-- "${words[@]}")
   fi
+  if [[ "${NT_TASK_SELECT:-}" == "1" && "${#words[@]}" -gt 0 && "${words[0]}" == @* ]]; then
+    words=("${words[@]:1}")
+  fi
+  [[ "${#words[@]}" -gt 0 ]] && list_args+=(-- "${words[@]}")
+
+  local task_table=0
+  local -a command_args=()
+  if [[ "${NT_TASK_SELECT:-}" == "1" ]]; then
+    command_args=(task list)
+    [[ "${NT_TASK_CLOSED:-}" == "1" ]] && command_args+=(--closed)
+    [[ "${NT_TASK_ONLY_CLOSED:-}" == "1" ]] && command_args+=(--only-closed)
+    if [[ "${NT_TASK_NO_TABLE:-}" == "1" ]]; then
+      command_args+=(--no-table)
+    else
+      task_table=1
+    fi
+  else
+    command_args=(list)
+  fi
+  command_args+=("${list_args[@]}")
 
   local output
-  output="$("${nt}" list "${list_args[@]}")" || return 1
+  output="$("${nt}" "${command_args[@]}")" || return 1
   [[ -z "${output}" ]] && return 0
 
   local -a listed
   mapfile -t listed <<<"${output}"
+  if [[ "${task_table}" == "1" ]]; then
+    listed=("${listed[@]:1}")
+    [[ "${#listed[@]}" -eq 0 ]] && return 0
+  fi
 
   if [[ "${args["--all"]}" != "1" && "${#listed[@]}" -gt 1 ]] && command -v fzf >/dev/null 2>&1; then
     local -a fzf_args=(-m)
@@ -123,18 +146,20 @@ nt_select_notes() {
       [[ "${args["--enclose"]:-}" == "1" ]] && preview_args+=(--enclose)
       [[ "${args["--no-bat"]:-}" == "1" ]] && preview_args+=(--no-bat)
 
-      local preview path_expr book book_arg
+      local preview path_expr book book_arg placeholder
       printf -v preview '%q ' "${nt}" "${preview_args[@]}" --
       book="$(nt_expression_book)"
       if [[ -n "${book}" ]]; then
         printf -v book_arg '%q ' "${book}"
         preview+="${book_arg}"
       fi
-      path_expr='{}'
+      placeholder='{}'
+      [[ "${task_table}" == "1" ]] && placeholder='{1}'
+      path_expr="${placeholder}"
       if [[ "${args["--absolute"]}" == "1" ]]; then
         local quoted_dir
         printf -v quoted_dir '%q' "$(nt_root_dir)"
-        path_expr="\"\$(realpath --relative-to=${quoted_dir} {})\""
+        path_expr="\"\$(realpath --relative-to=${quoted_dir} ${placeholder})\""
       fi
       # Build an fzf preview command calling 'nt show' on the exact selected path
       preview+="\"^\$(printf '%s' "
@@ -142,12 +167,32 @@ nt_select_notes() {
       # Anchor the path and escape regex metacharacters with sed, so 'nt list'
       # (which filters with rg/grep) matches only this note and not substrings
       preview+=" | sed 's/[][\\\\.^\$*+?(){|}]/\\\\&/g')\$\""
+      preview="NT_TASK_SELECT=0 ${preview}"
       fzf_args+=(--preview "${preview}")
     fi
 
     local picked
     picked="$(printf '%s\n' "${listed[@]}" | fzf "${fzf_args[@]}")" || return 0
-    printf '%s\n' "${picked}"
+    [[ -z "${picked}" ]] && return 0
+    local -a selected
+    mapfile -t selected <<<"${picked}"
+    if [[ "${task_table}" == "1" ]]; then
+      local line selected_path
+      for line in "${selected[@]}"; do
+        [[ -z "${line}" ]] && continue
+        read -r selected_path _ <<<"${line}"
+        [[ -n "${selected_path}" ]] && printf '%s\n' "${selected_path}"
+      done
+    else
+      printf '%s\n' "${selected[@]}"
+    fi
+  elif [[ "${task_table}" == "1" ]]; then
+    local line selected_path
+    for line in "${listed[@]}"; do
+      [[ -z "${line}" ]] && continue
+      read -r selected_path _ <<<"${line}"
+      [[ -n "${selected_path}" ]] && printf '%s\n' "${selected_path}"
+    done
   else
     printf '%s\n' "${listed[@]}"
   fi
@@ -310,8 +355,8 @@ nt_task_metadata() {
   awk '
     NR == 1 && $0 == "---" { in_header = 1; next }
     in_header && $0 == "---" { exit }
-    in_header && /^status:/ { sub(/^status:[[:space:]]*/, ""); status = $0 }
-    in_header && /^priority:/ { sub(/^priority:[[:space:]]*/, ""); priority = $0 }
+    in_header && /^status:/ { sub(/^status:[[:space:]]*/, ""); sub(/[[:space:]]+$/, ""); status = $0 }
+    in_header && /^priority:/ { sub(/^priority:[[:space:]]*/, ""); sub(/[[:space:]]+$/, ""); priority = $0 }
     END { print status "\t" priority }
   ' "${1}"
 }
