@@ -43,3 +43,64 @@ nt_list_files() {
     "${finder}" "${root}" -type f
   fi | sort -V
 }
+
+## Select note files with 'nt list' and optional 'fzf -m'
+## Common list options are read from the global 'args' array
+nt_select_notes() {
+  local -r nt="$(realpath "${BASH_SOURCE[0]}")"
+  local -a list_args=()
+  [[ "${args["--no-match"]}" == "1" ]] && list_args+=(--no-match)
+  [[ "${args["--absolute"]}" == "1" ]] && list_args+=(--absolute)
+  [[ "${args["--hidden"]}" == "1" ]] && list_args+=(--hidden)
+  [[ -n "${args["expression"]:-}" ]] && list_args+=(-- "${args["expression"]}")
+
+  local output
+  output="$("${nt}" list "${list_args[@]}")" || return 1
+  [[ -z "${output}" ]] && return 0
+
+  local -a listed
+  mapfile -t listed <<<"${output}"
+
+  if [[ "${#listed[@]}" -gt 1 ]] && command -v fzf >/dev/null 2>&1; then
+    local picked
+    picked="$(printf '%s\n' "${listed[@]}" | fzf -m)" || return 0
+    printf '%s\n' "${picked}"
+  else
+    printf '%s\n' "${listed[@]}"
+  fi
+}
+
+## Print the absolute path of a note listed by 'nt list'
+## ${1}: note path from 'nt list'
+## ${2}: notes root directory
+nt_note_path() {
+  local -r path="${1}"
+  local -r dir="${2}"
+  if [[ "${path}" == /* ]]; then
+    realpath "${path}"
+  else
+    realpath "${dir}/${path}"
+  fi
+}
+
+## Build the editor command from VISUAL or EDITOR into 'nt_editor'
+## ${1}: "1" to add read-only flags
+nt_editor_init() {
+  local -r mode="${1:-}"
+  local -r value="${VISUAL:-${EDITOR:-}}"
+  if [[ -z "${value}" ]]; then
+    printf 'nt: VISUAL or EDITOR is not set\n' >&2
+    return 1
+  fi
+
+  nt_editor=()
+  read -r -a nt_editor <<<"${value}"
+  if [[ "${mode}" == "1" ]]; then
+    case "${nt_editor[0]##*/}" in
+    vim | nvim | vi | view) nt_editor+=(-R) ;;
+    nano) nt_editor+=(-v) ;;
+    micro) nt_editor+=(-readonly) ;;
+    emacs) nt_editor+=(--eval '(setq buffer-read-only t)') ;;
+    esac
+  fi
+}

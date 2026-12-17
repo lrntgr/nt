@@ -1,0 +1,31 @@
+name: edit
+help: Edit note files under NT_DIR
+filename: edit.sh
+
+args:
+- name: expression
+  help: Filter note files by path expression
+
+flags:
+- long: --absolute
+  short: -a
+  help: Print absolute paths
+
+- long: --batch
+  short: -b
+  help: Open all picked notes at once
+
+- long: --hidden
+  help: Include hidden files (dotfiles)
+
+- long: --no-match
+  short: -M
+  help: Invert the expression (edit files that do not match)
+
+examples:
+- nt edit
+- nt edit --absolute
+- nt edit --batch
+- nt edit --hidden
+- nt edit -- foo
+- nt edit --no-match -- foo

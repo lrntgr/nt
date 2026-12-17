@@ -37,3 +37,12 @@ Prints the content of note files under `NT_DIR`, via `bat` or `cat`.
     - `--no-bat` (short `-B`) forces `cat` instead of `bat`
 - `--visual` shows notes with `${VISUAL}` (falling back to `${EDITOR}`) in read-only mode instead of `bat`/`cat`
 - `--enclose` (short `-e`) wraps each note with a `--- <path> ---` header and a `---` footer
+
+## `nt edit`
+
+Edits note files under `NT_DIR`, using `${VISUAL}` or `${EDITOR}`.
+
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression after `--`
+- if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
+- opens each picked note one at a time by default
+- `--batch` (short `-b`) opens all picked notes at once
