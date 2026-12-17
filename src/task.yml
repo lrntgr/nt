@@ -194,6 +194,45 @@ commands:
   - nt task show --enclose
   - nt task show -- foo
 
+- name: check
+  alias: c
+  help: Check task note headers
+  filename: task_check.sh
+
+  args:
+  - name: expression
+    help: Filter task notes by path expression
+    repeatable: true
+
+  flags:
+  - long: --absolute
+    short: -a
+    help: Print absolute paths
+
+  - long: --all
+    help: Check all listed tasks without fzf picking
+
+  - long: --fix
+    short: -f
+    help: Fix invalid task headers by adding missing parts
+
+  - long: --hidden
+    help: Include hidden files (dotfiles)
+
+  - long: --no-match
+    short: -M
+    help: Invert the expression (check tasks that do not match)
+
+  - long: --no-preview
+    short: -P
+    help: Disable the fzf preview
+
+  examples:
+  - nt task check
+  - nt task check --all
+  - nt task check --fix --all
+  - nt task check -- foo
+
 - name: rm
   alias: r
   help: Remove task notes

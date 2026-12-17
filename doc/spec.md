@@ -97,7 +97,7 @@ Removes note files under `NT_DIR`.
 
 Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automatically when needed.
 
-- task sub-commands have single-letter aliases: `l`, `a`, `e`, `m`, `s`, `r`
+- task sub-commands have single-letter aliases: `l`, `a`, `e`, `m`, `s`, `r`, `c`
 - `nt task add` (alias `nt task new`) creates a task note and is the default when `nt task` is run without a sub-command
 - `nt task list` behaves like `nt list @task` and forwards `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression
     - by default shows `STATUS`, `PRIORITY`, and `TASK` columns
@@ -105,6 +105,8 @@ Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automa
 - `nt task show` behaves like `nt show @task`, forwarding show options
 - `nt task edit` behaves like `nt edit @task`, forwarding edit options
 - `nt task move` (aliases `nt task mv` and `nt task m`) behaves like `nt move @task`, forwarding move options
+- `nt task check` validates the YAML header of each picked task, checking delimiters and non-empty `status` and `priority` fields; returns `0` only if all are valid and prints errors to stderr otherwise
+    - `--fix` (short `-f`) adds missing header delimiters and mandatory fields with default values (`status: OPENED`, `priority: 50`)
 - `nt task rm` behaves like `nt rm @task`, forwarding rm options
 - the `fzf` preview for `nt task show`, `nt task edit`, `nt task move`, and `nt task rm` omits the YAML metadata header unless `--preview-metadata` is given
 - `nt task add` behaves like `nt add @task`, creating the note with a YAML metadata header:

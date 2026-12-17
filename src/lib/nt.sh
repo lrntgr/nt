@@ -190,6 +190,120 @@ nt_strip_metadata() {
   ' "${1}"
 }
 
+## Validate a task note header, printing errors to stderr
+## ${1}: task file path
+## ${2}: path to display in errors
+nt_task_check_file() {
+  local -r file="${1}"
+  local -r display="${2:-${1}}"
+  local -a lines=()
+  mapfile -t lines <"${file}"
+
+  if [[ "${#lines[@]}" -eq 0 || "${lines[0]}" != "---" ]]; then
+    printf 'nt: %s: missing YAML header\n' "${display}" >&2
+    return 1
+  fi
+
+  local i=1 closing=-1
+  while [[ "${i}" -lt "${#lines[@]}" ]]; do
+    if [[ "${lines[i]}" == "---" ]]; then
+      closing="${i}"
+      break
+    fi
+    i=$((i + 1))
+  done
+  if [[ "${closing}" -eq -1 ]]; then
+    printf 'nt: %s: unterminated YAML header\n' "${display}" >&2
+    return 1
+  fi
+
+  local status="" priority="" line value
+  for ((i = 1; i < closing; i++)); do
+    line="${lines[i]}"
+    value="${line#*:}"
+    value="${value#"${value%%[![:space:]]*}"}"
+    value="${value%"${value##*[![:space:]]}"}"
+    case "${line}" in
+    status:*) status="${value}" ;;
+    priority:*) priority="${value}" ;;
+    esac
+  done
+
+  local error=0
+  if [[ -z "${status}" ]]; then
+    printf 'nt: %s: missing status\n' "${display}" >&2
+    error=1
+  fi
+  if [[ -z "${priority}" ]]; then
+    printf 'nt: %s: missing priority\n' "${display}" >&2
+    error=1
+  fi
+  return "${error}"
+}
+
+## Add missing task header parts with default values
+## ${1}: task file path
+nt_task_fix_file() {
+  local -r file="${1}"
+  local -a lines=()
+  mapfile -t lines <"${file}"
+
+  # Prepend the default header when the file has none
+  if [[ "${#lines[@]}" -eq 0 || "${lines[0]}" != "---" ]]; then
+    local -a out=(--- "status: OPENED" "priority: 50" ---)
+    out+=("${lines[@]}")
+    printf '%s\n' "${out[@]}" >"${file}" || return 1
+    return
+  fi
+
+  # Find or add the closing delimiter
+  local closing=-1 i=1
+  while [[ "${i}" -lt "${#lines[@]}" ]]; do
+    if [[ "${lines[i]}" == "---" ]]; then
+      closing="${i}"
+      break
+    fi
+    i=$((i + 1))
+  done
+  if [[ "${closing}" -eq -1 ]]; then
+    local insert_at="${#lines[@]}" j=1
+    while [[ "${j}" -lt "${#lines[@]}" ]]; do
+      if [[ "${lines[j]}" =~ ^[[:space:]]*[A-Za-z0-9_-]+: ]]; then
+        insert_at=$((j + 1))
+      fi
+      j=$((j + 1))
+    done
+    lines=("${lines[@]:0:insert_at}" "---" "${lines[@]:insert_at}")
+    closing="${insert_at}"
+  fi
+
+  # Rebuild the header, filling in missing or empty mandatory fields
+  local -a out=(---)
+  local has_status=0 has_priority=0 line value
+  for ((i = 1; i < closing; i++)); do
+    line="${lines[i]}"
+    value="${line#*:}"
+    value="${value#"${value%%[![:space:]]*}"}"
+    value="${value%"${value##*[![:space:]]}"}"
+    case "${line}" in
+    status:*)
+      has_status=1
+      [[ -z "${value}" ]] && line="status: OPENED"
+      ;;
+    priority:*)
+      has_priority=1
+      [[ -z "${value}" ]] && line="priority: 50"
+      ;;
+    esac
+    out+=("${line}")
+  done
+  [[ "${has_status}" -eq 0 ]] && out+=("status: OPENED")
+  [[ "${has_priority}" -eq 0 ]] && out+=("priority: 50")
+  out+=(---)
+  [[ $((closing + 1)) -lt "${#lines[@]}" ]] && out+=("${lines[@]:closing+1}")
+  printf '%s\n' "${out[@]}" >"${file}" || return 1
+}
+
 ## Print tab-separated status and priority from a task note header
 ## ${1}: task file path
 nt_task_metadata() {
