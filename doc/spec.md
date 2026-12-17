@@ -17,7 +17,7 @@
 
 ## `nt list`
 
-Lists all note files under `NT_DIR`.
+Lists all note files under `NT_DIR`. Defaults when `nt` is run without a sub-command.
 
 - one note per line, in human-friendly order (alphabetical, with numeric ordering)
 - paths are relative to `NT_DIR` by default; absolute with `--absolute`

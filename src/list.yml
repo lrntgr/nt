@@ -2,6 +2,7 @@ name: list
 alias: l
 help: List note files under NT_DIR
 filename: list.sh
+default: force
 
 dependencies:
   file_finder:
