@@ -235,6 +235,79 @@ commands:
   - nt task show --enclose
   - nt task show -- foo
 
+- name: close
+  alias: x
+  help: Close task notes
+  filename: task_close.sh
+
+  args:
+  - name: expression
+    help: Filter task notes by path expression
+    repeatable: true
+
+  flags:
+  - long: --absolute
+    short: -a
+    help: Print absolute paths
+
+  - long: --all
+    help: Close all listed tasks without fzf picking
+
+  - long: --hidden
+    help: Include hidden files (dotfiles)
+
+  - long: --no-match
+    short: -M
+    help: Invert the expression (close tasks that do not match)
+
+  - long: --no-preview
+    short: -P
+    help: Disable the fzf preview
+
+  - long: --yes
+    short: -y
+    help: Assume yes for all confirmations
+
+  examples:
+  - nt task close
+  - nt task close --all
+  - nt task close --yes
+  - nt task close -- foo
+
+- name: open
+  alias: o
+  help: Open closed task notes
+  filename: task_open.sh
+
+  args:
+  - name: expression
+    help: Filter task notes by path expression
+    repeatable: true
+
+  flags:
+  - long: --absolute
+    short: -a
+    help: Print absolute paths
+
+  - long: --all
+    help: Open all listed tasks without fzf picking
+
+  - long: --hidden
+    help: Include hidden files (dotfiles)
+
+  - long: --no-match
+    short: -M
+    help: Invert the expression (open tasks that do not match)
+
+  - long: --no-preview
+    short: -P
+    help: Disable the fzf preview
+
+  examples:
+  - nt task open
+  - nt task open --all
+  - nt task open -- foo
+
 - name: check
   alias: c
   help: Check task note headers

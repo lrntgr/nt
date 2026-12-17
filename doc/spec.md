@@ -97,7 +97,7 @@ Removes note files under `NT_DIR`.
 
 Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automatically when needed.
 
-- task sub-commands have single-letter aliases: `l`, `a`, `e`, `m`, `s`, `r`, `c`
+- task sub-commands have single-letter aliases: `l`, `a`, `e`, `m`, `s`, `r`, `c`, `x`, `o`
 - `nt task add` (alias `nt task new`) creates a task note and is the default when `nt task` is run without a sub-command
 - `nt task list` lists tasks under `@task`, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression
     - by default shows `TASK`, `STATUS`, and `PRIORITY` columns
@@ -108,6 +108,8 @@ Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automa
 - `nt task show` behaves like `nt show @task`, forwarding show options
 - `nt task edit` behaves like `nt edit @task`, forwarding edit options
 - `nt task move` (aliases `nt task mv` and `nt task m`) behaves like `nt move @task`, forwarding move options
+- `nt task close` (short `nt task x`) picks from `nt task list --no-table` (non-closed tasks) and sets their status to `CLOSED`, asking for Y/N confirmation per task unless `--yes` (short `-y`) is given
+- `nt task open` (short `nt task o`) picks from `nt task list --no-table --only-closed` and sets the selected task statuses to `OPENED`
 - `nt task check` validates the YAML header of each picked task, checking delimiters and non-empty `status` and `priority` fields; returns `0` only if all are valid and prints errors to stderr otherwise
     - `--fix` (short `-f`) adds missing header delimiters and mandatory fields with default values (`status: OPENED`, `priority: 50`)
 - `nt task rm` behaves like `nt rm @task`, forwarding rm options

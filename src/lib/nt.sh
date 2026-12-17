@@ -349,6 +349,46 @@ nt_task_fix_file() {
   printf '%s\n' "${out[@]}" >"${file}" || return 1
 }
 
+## Set the status field in a task note header
+## ${1}: task file path
+## ${2}: new status value
+nt_task_set_status() {
+  local -r file="${1}"
+  local -r new_status="${2}"
+  local -a lines=()
+  mapfile -t lines <"${file}"
+
+  if ! nt_task_check_file "${file}" 2>/dev/null; then
+    nt_task_fix_file "${file}" || return 1
+    mapfile -t lines <"${file}"
+  fi
+
+  local closing=-1 i=1
+  while [[ "${i}" -lt "${#lines[@]}" ]]; do
+    if [[ "${lines[i]}" == "---" ]]; then
+      closing="${i}"
+      break
+    fi
+    i=$((i + 1))
+  done
+  [[ "${closing}" -eq -1 ]] && return 1
+
+  local -a out=(---)
+  local found=0 line
+  for ((i = 1; i < closing; i++)); do
+    line="${lines[i]}"
+    if [[ "${line}" == status:* ]]; then
+      line="status: ${new_status}"
+      found=1
+    fi
+    out+=("${line}")
+  done
+  [[ "${found}" -eq 0 ]] && out+=("status: ${new_status}")
+  out+=(---)
+  [[ $((closing + 1)) -lt "${#lines[@]}" ]] && out+=("${lines[@]:closing+1}")
+  printf '%s\n' "${out[@]}" >"${file}" || return 1
+}
+
 ## Print tab-separated status and priority from a task note header
 ## ${1}: task file path
 nt_task_metadata() {
