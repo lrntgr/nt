@@ -41,7 +41,7 @@ Prints the content of note files under `NT_DIR`, via `bat` or `cat`.
     - `.md` notes are highlighted as Markdown
     - `--no-bat` (short `-B`) forces `cat` instead of `bat`
 - `--visual` shows notes with `${VISUAL}` (falling back to `${EDITOR}`) in read-only mode instead of `bat`/`cat`
-- `--enclose` (short `-e`) wraps each note with a `--- <path> ---` header and a `---` footer
+- `--enclose` (short `-e`) wraps each note with a `=== <path> ===` header and a `===` footer
 
 ## `nt edit`
 

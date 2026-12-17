@@ -40,7 +40,7 @@ for path in "${picked[@]}"; do
 
   # Enclose each note with its path as header
   if [[ "${args["--enclose"]}" == "1" ]]; then
-    printf '%s\n' "--- ${path} ---"
+    printf '%s\n' "=== ${path} ==="
   fi
 
   # Use the visual editor when requested, otherwise a renderer
@@ -67,6 +67,6 @@ for path in "${picked[@]}"; do
     if [[ -s "${fullpath}" && -n "$(tail -c 1 "${fullpath}")" ]]; then
       printf '\n'
     fi
-    printf '%s\n' "---"
+    printf '%s\n' "==="
   fi
 done
