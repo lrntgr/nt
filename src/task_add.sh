@@ -23,8 +23,11 @@ if [[ -n "${args["name"]:-}" ]]; then
   eval "words=(${args["name"]})"
 fi
 
+local date_prefix=1
+[[ "${args["--no-date"]}" == "1" ]] && date_prefix=0
+
 local path
-path="$(nt_new_note_path "${task_dir}" ".md" "${words[@]}")" || return 1
+path="$(nt_new_note_path "${task_dir}" ".md" "${date_prefix}" "${words[@]}")" || return 1
 
 # Create the task if needed, with the default YAML metadata header
 touch -- "${path}" || return 1

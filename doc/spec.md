@@ -115,6 +115,7 @@ Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automa
 - `nt task rm` behaves like `nt rm @task`, forwarding rm options
 - the `fzf` preview for `nt task show`, `nt task edit`, `nt task move`, and `nt task rm` omits the YAML metadata header unless `--preview-metadata` is given
 - `nt task add` behaves like `nt add @task`, creating the note with a YAML metadata header:
+    - named tasks are prefixed with a UTC timestamp (e.g. `<DATE>_foo_bar.md`); `--no-date` (short `-D`) omits the prefix
     - `status: OPENED` and `priority: 50` are mandatory defaults
     - `tags:` is left empty initially
     - `--no-edit` (short `-E`) only creates the task file, without opening the editor

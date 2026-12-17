@@ -36,7 +36,7 @@ if [[ "${#words[@]}" -gt 0 && "${words[0]}" == @* ]]; then
 fi
 
 local path
-path="$(nt_new_note_path "${root}" "${suffix}" "${words[@]}")" || return 1
+path="$(nt_new_note_path "${root}" "${suffix}" "0" "${words[@]}")" || return 1
 
 # Create the note if needed, then edit it unless --no-edit
 touch -- "${path}" || return 1

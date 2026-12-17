@@ -56,6 +56,10 @@ commands:
     repeatable: true
 
   flags:
+  - long: --no-date
+    short: -D
+    help: Do not prefix task filenames with a UTC date
+
   - long: --no-edit
     short: -E
     help: Only create the task file, do not edit it
@@ -63,6 +67,7 @@ commands:
   examples:
   - nt task add
   - nt task add fix the bug
+  - nt task add --no-date foo bar
   - nt task add --no-edit foo bar
 
 - name: edit

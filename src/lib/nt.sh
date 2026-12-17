@@ -51,22 +51,34 @@ nt_list_files() {
 nt_new_note_path() {
   local -r root="${1}"
   local -r suffix="${2}"
-  shift 2
+  local -r date_prefix="${3:-0}"
+  shift 3
 
-  if [[ "$#" -gt 0 ]]; then
-    local -a words=("$@")
+  local -a words=("$@")
+  local name=""
+  if [[ "${#words[@]}" -gt 0 ]]; then
     local IFS=_
-    printf '%s\n' "${root}/${words[*]}${suffix}"
-    return
+    name="${words[*]}"
   fi
 
   local filename path
-  while :; do
-    filename="$(date -u +%Y%m%d_%H%M%S)${suffix}"
-    path="${root}/${filename}"
-    [[ ! -e "${path}" ]] && break
-    sleep 1
-  done
+  if [[ -z "${name}" ]]; then
+    while :; do
+      filename="$(date -u +%Y%m%d_%H%M%S)${suffix}"
+      path="${root}/${filename}"
+      [[ ! -e "${path}" ]] && break
+      sleep 1
+    done
+  elif [[ "${date_prefix}" == "1" ]]; then
+    while :; do
+      filename="$(date -u +%Y%m%d_%H%M%S)_${name}${suffix}"
+      path="${root}/${filename}"
+      [[ ! -e "${path}" ]] && break
+      sleep 1
+    done
+  else
+    path="${root}/${name}${suffix}"
+  fi
   printf '%s\n' "${path}"
 }
 
