@@ -1,0 +1,45 @@
+name: show
+help: Show note files under NT_DIR
+filename: show.sh
+
+dependencies:
+  renderer:
+    command: [bat, cat]
+    help: Install 'bat' or use the standard 'cat'
+
+args:
+- name: expression
+  help: Filter note files by path expression
+
+flags:
+- long: --absolute
+  short: -a
+  help: Print absolute paths
+
+- long: --enclose
+  short: -e
+  help: Enclose content with a header and footer
+
+- long: --hidden
+  help: Include hidden files (dotfiles)
+
+- long: --no-bat
+  short: -B
+  help: Do not use 'bat' (use 'cat' instead)
+
+- long: --no-match
+  short: -M
+  help: Invert the expression (show files that do not match)
+
+- long: --visual
+  help: Show with VISUAL or EDITOR in read-only mode
+
+examples:
+- nt show
+- nt show --absolute
+- nt show --enclose
+- nt show --hidden
+- nt show --no-bat
+- nt show --visual
+- nt show -- foo
+- nt show --no-match -- foo

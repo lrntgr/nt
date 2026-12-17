@@ -4,3 +4,4 @@ version: 0.1.0
 
 commands:
 - import: src/list.yml
+- import: src/show.yml

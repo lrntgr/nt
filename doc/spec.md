@@ -24,3 +24,16 @@ Lists all note files under `NT_DIR`.
 - an optional expression, given directly or after `--`, filters the listing: only note files whose path matches the expression are shown
 - `--no-match` (short `-M`) inverts the expression: only note files whose path does not match the expression are shown
 - the expression is matched with `rg` when available, otherwise `grep`
+
+## `nt show`
+
+Prints the content of note files under `NT_DIR`, via `bat` or `cat`.
+
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression after `--`
+- if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise shows all listed notes
+- renders content with `bat`, falling back to `cat`
+    - `bat` only highlights content: no header, line numbers, or grid (`--style=plain`)
+    - `.md` notes are highlighted as Markdown
+    - `--no-bat` (short `-B`) forces `cat` instead of `bat`
+- `--visual` shows notes with `${VISUAL}` (falling back to `${EDITOR}`) in read-only mode instead of `bat`/`cat`
+- `--enclose` (short `-e`) wraps each note with a `--- <path> ---` header and a `---` footer
