@@ -11,7 +11,7 @@
     3. an XDG-compliant location (e.g. `~/.local/share/nt/`)
 - notes can be organized into books: subdirectories of `NT_DIR`; commands accept `@book` to target `${NT_DIR}/<book>`
 - `nt` is organized into sub-commands, each with its own scope and options
-    - each sub-command has a single-letter alias (e.g. `nt a` for `nt add`, `nt r` for `nt rm`)
+    - each sub-command has a single-letter alias (e.g. `nt a` for `nt add`, `nt r` for `nt remove`)
     - options are long (`--foo-bar`) with short lowercase single-letter aliases (`-f`)
     - negated options use `--no-foo-bar` and an uppercase short alias (`-F`)
     - options and behavior must be consistent across sub-commands
@@ -79,9 +79,9 @@ Moves or renames note files under `NT_DIR`, with aliases `mv` and `m`.
 - `--raw` starts with an empty filename instead of the current name
 - an empty filename or an unchanged destination is a no-op
 
-## `nt rm`
+## `nt remove`
 
-Removes note files under `NT_DIR`.
+Removes note files under `NT_DIR`, with aliases `rm` and `r`.
 
 - uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
@@ -98,13 +98,13 @@ Removes note files under `NT_DIR`.
 Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automatically when needed.
 
 - task sub-commands have single-letter aliases: `l`, `a`, `e`, `m`, `s`, `r`, `c`, `x`, `o`
-- `nt task add` (alias `nt task new`) creates a task note and is the default when `nt task` is run without a sub-command
-- `nt task list` lists tasks under `@task`, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression
+- `nt task add` (alias `nt task new`) creates a task note
+- `nt task list` lists tasks under `@task`, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression; it is the default when `nt task` is run without a sub-command
     - by default shows `TASK`, `STATUS`, and `PRIORITY` columns
     - `--no-table` (short `-T`) prints plain note paths like `nt list`
     - excludes `CLOSED` tasks by default; `--closed` (short `-c`) includes them; `--only-closed` shows only `CLOSED` tasks
     - orders by status (`OPENED` before `CLOSED`), then priority descending, then filename
-- task selection commands (`show`, `edit`, `move`, `rm`, `check`) pick from `nt task list`: table rows by default so `fzf` displays and searches status and priority, or plain paths with `--no-table` (short `-T`); they exclude `CLOSED` tasks unless `--closed` (short `-c`) is given, and `--only-closed` selects only `CLOSED` tasks
+- task selection commands (`show`, `edit`, `move`, `remove`, `check`) pick from `nt task list`: table rows by default so `fzf` displays and searches status and priority, or plain paths with `--no-table` (short `-T`); they exclude `CLOSED` tasks unless `--closed` (short `-c`) is given, and `--only-closed` selects only `CLOSED` tasks
 - `nt task show` behaves like `nt show @task`, forwarding show options
 - `nt task edit` behaves like `nt edit @task`, forwarding edit options
 - `nt task move` (aliases `nt task mv` and `nt task m`) behaves like `nt move @task`, forwarding move options
@@ -112,8 +112,8 @@ Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automa
 - `nt task open` (short `nt task o`) picks from `nt task list --no-table --only-closed` and sets the selected task statuses to `OPENED`
 - `nt task check` validates the YAML header of each picked task, checking delimiters and non-empty `status` and `priority` fields; returns `0` only if all are valid and prints errors to stderr otherwise
     - `--fix` (short `-f`) adds missing header delimiters and mandatory fields with default values (`status: OPENED`, `priority: 50`)
-- `nt task rm` behaves like `nt rm @task`, forwarding rm options
-- the `fzf` preview for `nt task show`, `nt task edit`, `nt task move`, and `nt task rm` omits the YAML metadata header unless `--preview-metadata` is given
+- `nt task remove` (aliases `nt task rm` and `nt task r`) behaves like `nt remove @task`, forwarding remove options
+- the `fzf` preview for `nt task show`, `nt task edit`, `nt task move`, and `nt task remove` omits the YAML metadata header unless `--preview-metadata` is given
 - `nt task add` behaves like `nt add @task`, creating the note with a YAML metadata header:
     - named tasks are prefixed with a UTC timestamp (e.g. `<DATE>_foo_bar.md`); `--no-date` (short `-D`) omits the prefix
     - `status: OPENED` and `priority: 50` are mandatory defaults

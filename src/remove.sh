@@ -1,4 +1,4 @@
-## nt rm - remove note files under NT_DIR
+## nt remove - remove note files under NT_DIR
 
 # Select notes through 'nt list' and optional 'fzf'
 local output

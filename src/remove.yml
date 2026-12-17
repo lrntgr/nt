@@ -1,7 +1,7 @@
-name: rm
-alias: r
+name: remove
+alias: [rm, r]
 help: Remove note files under NT_DIR
-filename: rm.sh
+filename: remove.sh
 
 args:
 - name: expression
@@ -36,12 +36,12 @@ flags:
   help: Assume yes for all confirmations
 
 examples:
-- nt rm
-- nt rm --all
-- nt rm --yes
-- nt rm --no-preview
-- nt rm --quiet
-- nt rm --hidden
-- nt rm -- foo
-- nt rm --no-match -- foo
-- nt rm @foo
+- nt remove
+- nt remove --all
+- nt remove --yes
+- nt remove --no-preview
+- nt remove --quiet
+- nt remove --hidden
+- nt remove -- foo
+- nt remove --no-match -- foo
+- nt remove @foo

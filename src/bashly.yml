@@ -7,6 +7,6 @@ commands:
 - import: src/edit.yml
 - import: src/list.yml
 - import: src/move.yml
-- import: src/rm.yml
+- import: src/remove.yml
 - import: src/show.yml
 - import: src/task.yml

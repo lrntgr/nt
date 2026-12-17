@@ -7,6 +7,7 @@ commands:
   alias: l
   help: List task notes
   filename: task_list.sh
+  default: force
 
   args:
   - name: expression
@@ -48,7 +49,6 @@ commands:
   alias: [a, new]
   help: Create and edit a new task note
   filename: task_add.sh
-  default: force
 
   args:
   - name: name
@@ -363,10 +363,10 @@ commands:
   - nt task check --fix --all
   - nt task check -- foo
 
-- name: rm
-  alias: r
+- name: remove
+  alias: [rm, r]
   help: Remove task notes
-  filename: task_rm.sh
+  filename: task_remove.sh
 
   args:
   - name: expression
@@ -415,7 +415,7 @@ commands:
     help: Assume yes for all confirmations
 
   examples:
-  - nt task rm
-  - nt task rm --all
-  - nt task rm --yes
-  - nt task rm -- foo
+  - nt task remove
+  - nt task remove --all
+  - nt task remove --yes
+  - nt task remove -- foo
