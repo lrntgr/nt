@@ -8,8 +8,9 @@ output="$(nt_select_notes)" || return 1
 local -a picked
 mapfile -t picked <<<"${output}"
 
-# Resolve paths relative to NT_DIR
-local -r dir="$(realpath "$(nt_dir)")"
+# Resolve paths relative to the targeted root and NT_DIR
+local -r notes_dir="$(realpath "$(nt_dir)")"
+local -r dir="$(nt_root_dir)"
 local -r backup_dir="${TMPDIR:-/tmp}/nt"
 
 local removed=0
@@ -27,7 +28,7 @@ for path in "${picked[@]}"; do
   fi
 
   # Copy to a temporary location before removing
-  rel="$(realpath --relative-to="${dir}" "${fullpath}")" || return 1
+  rel="$(realpath --relative-to="${notes_dir}" "${fullpath}")" || return 1
   backup="${backup_dir}/${rel}"
   mkdir -p -- "$(dirname "${backup}")" || return 1
   cp -p -- "${fullpath}" "${backup}" || return 1

@@ -13,7 +13,7 @@ output="$(nt_task_command list)" || return 1
 local -a paths
 mapfile -t paths <<<"${output}"
 
-local -r dir="$(realpath "$(nt_dir)")"
+local -r dir="$(realpath "$(nt_dir)")/task"
 printf '%-10s %-8s %s\n' "STATUS" "PRIORITY" "TASK"
 
 local path fullpath metadata status priority

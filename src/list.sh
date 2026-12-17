@@ -52,9 +52,9 @@ local -a files
 mapfile -t files < <(nt_list_files "${deps["file_finder"]}" "${root}")
 [[ "${#files[@]}" -eq 0 ]] && return 0
 
-# Convert to paths relative to NT_DIR
+# Convert to paths relative to the targeted root
 local -a paths
-mapfile -t paths < <(realpath --relative-to="${dir}" "${files[@]}")
+mapfile -t paths < <(realpath --relative-to="${root}" "${files[@]}")
 
 # Filter byexpression
 local -a matches
@@ -75,7 +75,7 @@ for path in "${matches[@]}"; do
   fi
 
   if [[ "${args["--absolute"]}" == "1" ]]; then
-    printf '%s\n' "$(realpath "${dir}/${path}")"
+    printf '%s\n' "$(realpath "${root}/${path}")"
   else
     printf '%s\n' "${path}"
   fi

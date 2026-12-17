@@ -8,8 +8,8 @@ output="$(nt_select_notes)" || return 1
 local -a picked
 mapfile -t picked <<<"${output}"
 
-# Resolve paths relative to NT_DIR
-local -r dir="$(realpath "$(nt_dir)")"
+# Resolve paths relative to the targeted root
+local -r dir="$(nt_root_dir)"
 
 # Prepare visual editor when requested
 local -a nt_editor=()

@@ -8,8 +8,9 @@ output="$(nt_select_notes)" || return 1
 local -a picked
 mapfile -t picked <<<"${output}"
 
-# Resolve paths relative to NT_DIR
-local -r dir="$(realpath "$(nt_dir)")"
+# Resolve paths relative to the targeted root and NT_DIR
+local -r notes_dir="$(realpath "$(nt_dir)")"
+local -r dir="$(nt_root_dir)"
 
 # Resolve the optional target book
 local target_book=""
@@ -26,8 +27,8 @@ for path in "${picked[@]}"; do
   fullpath="$(nt_note_path "${path}" "${dir}")" || return 1
   source_name="${fullpath##*/}"
   target_dir="${fullpath%/*}"
-  [[ -n "${target_book}" ]] && target_dir="${dir}/${target_book}"
-  display_target="$(realpath -m --relative-to="${dir}" "${target_dir}/${source_name}")" || return 1
+  [[ -n "${target_book}" ]] && target_dir="${notes_dir}/${target_book}"
+  display_target="$(realpath -m --relative-to="${notes_dir}" "${target_dir}/${source_name}")" || return 1
 
   # Ask for a new name, defaulting to the current one unless --raw
   if [[ "${args["--raw"]}" == "1" ]]; then

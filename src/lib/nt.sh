@@ -70,6 +70,29 @@ nt_new_note_path() {
   printf '%s\n' "${path}"
 }
 
+## Print the @book target from the command expression, if any
+nt_expression_book() {
+  local -a words=()
+  if [[ -n "${args["expression"]:-}" ]]; then
+    eval "words=(${args["expression"]})"
+  fi
+  if [[ "${#words[@]}" -gt 0 && "${words[0]}" == @* ]]; then
+    printf '%s\n' "${words[0]}"
+  fi
+}
+
+## Print the root directory for the current command (book directory if targeted)
+nt_root_dir() {
+  local -r dir="$(realpath "$(nt_dir)")"
+  local book
+  book="$(nt_expression_book)"
+  if [[ -n "${book}" ]]; then
+    printf '%s\n' "${dir}/${book#@}"
+  else
+    printf '%s\n' "${dir}"
+  fi
+}
+
 ## Select note files with 'nt list' and optional 'fzf -m'
 ## Common list options are read from the global 'args' array
 nt_select_notes() {
@@ -100,12 +123,17 @@ nt_select_notes() {
       [[ "${args["--enclose"]:-}" == "1" ]] && preview_args+=(--enclose)
       [[ "${args["--no-bat"]:-}" == "1" ]] && preview_args+=(--no-bat)
 
-      local preview path_expr
+      local preview path_expr book book_arg
       printf -v preview '%q ' "${nt}" "${preview_args[@]}" --
+      book="$(nt_expression_book)"
+      if [[ -n "${book}" ]]; then
+        printf -v book_arg '%q ' "${book}"
+        preview+="${book_arg}"
+      fi
       path_expr='{}'
       if [[ "${args["--absolute"]}" == "1" ]]; then
         local quoted_dir
-        printf -v quoted_dir '%q' "$(realpath "$(nt_dir)")"
+        printf -v quoted_dir '%q' "$(nt_root_dir)"
         path_expr="\"\$(realpath --relative-to=${quoted_dir} {})\""
       fi
       # Build an fzf preview command calling 'nt show' on the exact selected path
