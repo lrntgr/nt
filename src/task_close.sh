@@ -11,12 +11,11 @@ output="$(nt_select_notes)" || return 1
 local -a picked
 mapfile -t picked <<<"${output}"
 
-local -r notes_dir="$(realpath "$(nt_dir)")"
 local -r task_dir="$(nt_root_dir)"
 local path fullpath display answer
 for path in "${picked[@]}"; do
   fullpath="$(nt_note_path "${path}" "${task_dir}")" || return 1
-  display="$(realpath --relative-to="${notes_dir}" "${fullpath}")" || return 1
+  display="$(realpath --relative-to="${task_dir}" "${fullpath}")" || return 1
 
   if [[ "${args["--yes"]}" != "1" ]]; then
     read -r -p "Close ${display}? [y/N] " answer || continue
@@ -27,4 +26,5 @@ for path in "${picked[@]}"; do
   fi
 
   nt_task_set_status "${fullpath}" "CLOSED" || return 1
+  printf '%s: closed\n' "${display}"
 done

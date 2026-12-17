@@ -12,7 +12,7 @@
 - notes can be organized into books: subdirectories of `NT_DIR`; commands accept `@book` to target `${NT_DIR}/<book>`
 - `nt` is organized into sub-commands, each with its own scope and options
     - each sub-command has a single-letter alias (e.g. `nt a` for `nt add`, `nt r` for `nt remove`)
-    - options are long (`--foo-bar`) with short lowercase single-letter aliases (`-f`)
+    - options are long (`--foo-bar`); short aliases, when present, are lowercase single letters (`-f`)
     - negated options use `--no-foo-bar` and an uppercase short alias (`-F`)
     - options and behavior must be consistent across sub-commands
 
@@ -32,7 +32,7 @@ Lists all note files under `NT_DIR`. Defaults when `nt` is run without a sub-com
 
 Prints the content of note files under `NT_DIR`, via `bat` or `cat`.
 
-- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` (directly or after `--`)
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise shows all listed notes
     - the `fzf` picker shows a preview via `nt show` unless `--no-preview` (short `-P`) is given
 - `--all` skips `fzf` picking and shows every listed note
@@ -47,7 +47,7 @@ Prints the content of note files under `NT_DIR`, via `bat` or `cat`.
 
 Edits note files under `NT_DIR`, using `${VISUAL}` or `${EDITOR}`.
 
-- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` (directly or after `--`)
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
     - the `fzf` picker shows a preview via `nt show` unless `--no-preview` (short `-P`) is given
 - `--all` skips `fzf` picking and selects every listed note
@@ -61,7 +61,7 @@ Creates a new note file under `NT_DIR` and edits it with `${VISUAL}` or `${EDITO
 - filename words are joined with `_` and end with `.md` unless `--no-markdown` (short `-M`) is given (e.g. `nt add foo bar toto` creates `foo_bar_toto.md`)
 - a leading `@book` word selects and creates `${NT_DIR}/<book>` and is not part of the filename (e.g. `nt add @bar abc` creates `${NT_DIR}/bar/abc.md`)
 - with no arguments, uses a UTC timestamp (e.g. `20261220_231105.md`); if that filename already exists, waits for the next second and retries
-- arguments may be given after `--`
+- arguments may be given directly or after `--`
 - `--no-edit` (short `-E`) only creates the file, without opening the editor
 - `new` is an alias for `nt add`
 
@@ -69,7 +69,7 @@ Creates a new note file under `NT_DIR` and edits it with `${VISUAL}` or `${EDITO
 
 Moves or renames note files under `NT_DIR`, with aliases `mv` and `m`.
 
-- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` (directly or after `--`)
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
     - the `fzf` picker shows a preview via `nt show` unless `--no-preview` (short `-P`) is given
 - `--all` skips `fzf` picking and selects every listed note
@@ -83,14 +83,14 @@ Moves or renames note files under `NT_DIR`, with aliases `mv` and `m`.
 
 Removes note files under `NT_DIR`, with aliases `rm` and `r`.
 
-- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` (directly or after `--`)
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
     - the `fzf` picker shows a preview via `nt show` unless `--no-preview` (short `-P`) is given
 - `--all` skips `fzf` picking and selects every listed note
 - asks for a Y/N confirmation before removing each picked note
 - `--yes` (short `-y`) assumes positive confirmation
 - removed notes are first copied to `${TMPDIR:-/tmp}/nt`, preserving their path relative to `NT_DIR`, then deleted
-- prints that directory when at least one note was removed
+- prints a message with that directory when at least one note was removed
 - `--quiet` (short `-q`) suppresses that output
 
 ## `nt task`
@@ -107,11 +107,11 @@ Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automa
 - task selection commands (`show`, `edit`, `move`, `remove`, `check`) pick from `nt task list`: table rows by default so `fzf` displays and searches status and priority, or plain paths with `--no-table` (short `-T`); they exclude `CLOSED` tasks unless `--closed` (short `-c`) is given, and `--only-closed` selects only `CLOSED` tasks
 - `nt task show` behaves like `nt show @task`, forwarding show options
 - `nt task edit` behaves like `nt edit @task`, forwarding edit options
-- `nt task bump` (short `nt task b`) raises or lowers the priority of picked tasks by an optional amount (default `+10`, negative allowed) and an optional filter expression
+- `nt task bump` (short `nt task b`) raises or lowers the priority of picked tasks by an optional amount (default `+10`, negative allowed) and an optional filter expression; prints `<task>: bumped to <priority>` per task
 - `nt task move` (aliases `nt task mv` and `nt task m`) behaves like `nt move @task`, forwarding move options
-- `nt task close` (short `nt task x`) picks from `nt task list --no-table` (non-closed tasks) and sets their status to `CLOSED`, asking for Y/N confirmation per task unless `--yes` (short `-y`) is given
-- `nt task open` (short `nt task o`) picks from `nt task list --no-table --only-closed` and sets the selected task statuses to `OPENED`
-- `nt task check` validates the YAML header of each picked task, checking delimiters and non-empty `status` and `priority` fields; returns `0` only if all are valid and prints errors to stderr otherwise
+- `nt task close` (short `nt task x`) picks from `nt task list --no-table` (non-closed tasks) and sets their status to `CLOSED`, asking for Y/N confirmation per task unless `--yes` (short `-y`) is given; prints `<task>: closed` per task
+- `nt task open` (short `nt task o`) picks from `nt task list --no-table --only-closed`, sets the selected task statuses to `OPENED`, and prints `<task>: opened` per task
+- `nt task check` validates the YAML header of each picked task, checking delimiters and non-empty `status` and `priority` fields; prints `<task>: ok` or `<task>: KO` for each, returns `0` only if all are valid, and prints error details to stderr otherwise
     - `--fix` (short `-f`) adds missing header delimiters and mandatory fields with default values (`status: OPENED`, `priority: 50`)
 - `nt task remove` (aliases `nt task rm` and `nt task r`) behaves like `nt remove @task`, forwarding remove options
 - the `fzf` preview for `nt task show`, `nt task edit`, `nt task move`, and `nt task remove` omits the YAML metadata header unless `--preview-metadata` is given

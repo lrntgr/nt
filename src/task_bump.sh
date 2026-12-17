@@ -36,11 +36,14 @@ local -a picked
 mapfile -t picked <<<"${output}"
 
 local -r task_dir="$(nt_root_dir)"
-local path fullpath metadata status priority
+local path fullpath display metadata status priority new_priority
 for path in "${picked[@]}"; do
   fullpath="$(nt_note_path "${path}" "${task_dir}")" || return 1
+  display="$(realpath --relative-to="${task_dir}" "${fullpath}")" || return 1
   metadata="$(nt_task_metadata "${fullpath}")" || return 1
   IFS=$'\t' read -r status priority <<<"${metadata}"
   [[ "${priority}" =~ ^-?[0-9]+$ ]] || priority=0
-  nt_task_set_field "${fullpath}" "priority" "$((priority + amount))" || return 1
+  new_priority=$((priority + amount))
+  nt_task_set_field "${fullpath}" "priority" "${new_priority}" || return 1
+  printf '%s: bumped to %s\n' "${display}" "${new_priority}"
 done

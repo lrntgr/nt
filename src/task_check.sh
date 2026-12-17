@@ -14,22 +14,21 @@ output="$(nt_select_notes)" || return 1
 local -a picked
 mapfile -t picked <<<"${output}"
 
-local -r notes_dir="$(realpath "$(nt_dir)")"
 local -r task_dir="$(nt_root_dir)"
 local failures=0
 local path fullpath display
 for path in "${picked[@]}"; do
   fullpath="$(nt_note_path "${path}" "${task_dir}")" || return 1
-  display="$(realpath --relative-to="${notes_dir}" "${fullpath}")" || return 1
+  display="$(realpath --relative-to="${task_dir}" "${fullpath}")" || return 1
 
-  if [[ "${args["--fix"]}" == "1" ]]; then
-    if nt_task_check_file "${fullpath}" "${display}" 2>/dev/null; then
-      continue
-    fi
+  if [[ "${args["--fix"]}" == "1" ]] && ! nt_task_check_file "${fullpath}" "${display}" 2>/dev/null; then
     nt_task_fix_file "${fullpath}" || return 1
   fi
 
-  if ! nt_task_check_file "${fullpath}" "${display}"; then
+  if nt_task_check_file "${fullpath}" "${display}"; then
+    printf '%s: ok\n' "${display}"
+  else
+    printf '%s: KO\n' "${display}"
     failures=$((failures + 1))
   fi
 done
