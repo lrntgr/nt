@@ -1,0 +1,186 @@
+name: task
+alias: t
+help: Manage task notes under the @task book
+
+commands:
+- name: list
+  help: List task notes
+  filename: task_list.sh
+
+  args:
+  - name: expression
+    help: Filter task notes by path expression
+    repeatable: true
+
+  flags:
+  - long: --absolute
+    short: -a
+    help: Print absolute paths
+
+  - long: --hidden
+    help: Include hidden files (dotfiles)
+
+  - long: --no-match
+    short: -M
+    help: Invert the expression (list tasks that do not match)
+
+  examples:
+  - nt task list
+  - nt task list --absolute
+  - nt task list -- foo
+  - nt task list --no-match -- foo
+
+- name: add
+  alias: new
+  help: Create and edit a new task note
+  filename: task_add.sh
+  default: force
+
+  args:
+  - name: name
+    help: Task name words (defaults to a UTC timestamp)
+    repeatable: true
+
+  flags:
+  - long: --no-edit
+    short: -E
+    help: Only create the task file, do not edit it
+
+  examples:
+  - nt task add
+  - nt task add fix the bug
+  - nt task add --no-edit foo bar
+
+- name: edit
+  help: Edit task notes
+  filename: task_edit.sh
+
+  args:
+  - name: expression
+    help: Filter task notes by path expression
+    repeatable: true
+
+  flags:
+  - long: --absolute
+    short: -a
+    help: Print absolute paths
+
+  - long: --all
+    help: Edit all listed tasks without fzf picking
+
+  - long: --batch
+    short: -b
+    help: Open all picked tasks at once
+
+  - long: --hidden
+    help: Include hidden files (dotfiles)
+
+  - long: --no-match
+    short: -M
+    help: Invert the expression (edit tasks that do not match)
+
+  - long: --no-preview
+    short: -P
+    help: Disable the fzf preview
+
+  - long: --preview-metadata
+    help: Include the YAML metadata header in the fzf preview
+
+  examples:
+  - nt task edit
+  - nt task edit --all
+  - nt task edit --batch
+  - nt task edit -- foo
+
+- name: show
+  help: Show task notes
+  filename: task_show.sh
+
+  args:
+  - name: expression
+    help: Filter task notes by path expression
+    repeatable: true
+
+  flags:
+  - long: --absolute
+    short: -a
+    help: Print absolute paths
+
+  - long: --all
+    help: Show all listed tasks without fzf picking
+
+  - long: --enclose
+    short: -e
+    help: Enclose content with a header and footer
+
+  - long: --hidden
+    help: Include hidden files (dotfiles)
+
+  - long: --no-bat
+    short: -B
+    help: Do not use 'bat' (use 'cat' instead)
+
+  - long: --no-match
+    short: -M
+    help: Invert the expression (show tasks that do not match)
+
+  - long: --no-preview
+    short: -P
+    help: Disable the fzf preview
+
+  - long: --preview-metadata
+    help: Include the YAML metadata header in the fzf preview
+
+  - long: --visual
+    help: Show with VISUAL or EDITOR in read-only mode
+
+  examples:
+  - nt task show
+  - nt task show --all
+  - nt task show --enclose
+  - nt task show -- foo
+
+- name: rm
+  help: Remove task notes
+  filename: task_rm.sh
+
+  args:
+  - name: expression
+    help: Filter task notes by path expression
+    repeatable: true
+
+  flags:
+  - long: --absolute
+    short: -a
+    help: Print absolute paths
+
+  - long: --all
+    help: Remove all listed tasks without fzf picking
+
+  - long: --hidden
+    help: Include hidden files (dotfiles)
+
+  - long: --no-match
+    short: -M
+    help: Invert the expression (remove tasks that do not match)
+
+  - long: --no-preview
+    short: -P
+    help: Disable the fzf preview
+
+  - long: --preview-metadata
+    help: Include the YAML metadata header in the fzf preview
+
+  - long: --quiet
+    short: -q
+    help: Do not print where removed notes were saved
+
+  - long: --yes
+    short: -y
+    help: Assume yes for all confirmations
+
+  examples:
+  - nt task rm
+  - nt task rm --all
+  - nt task rm --yes
+  - nt task rm -- foo

@@ -35,20 +35,8 @@ if [[ "${#words[@]}" -gt 0 && "${words[0]}" == @* ]]; then
   words=("${words[@]:1}")
 fi
 
-local filename path
-if [[ "${#words[@]}" -gt 0 ]]; then
-  local IFS=_
-  filename="${words[*]}${suffix}"
-  path="${root}/${filename}"
-else
-  # Wait for the next second when the timestamp filename already exists
-  while :; do
-    filename="$(date -u +%Y%m%d_%H%M%S)${suffix}"
-    path="${root}/${filename}"
-    [[ ! -e "${path}" ]] && break
-    sleep 1
-  done
-fi
+local path
+path="$(nt_new_note_path "${root}" "${suffix}" "${words[@]}")" || return 1
 
 # Create the note if needed, then edit it unless --no-edit
 touch -- "${path}" || return 1

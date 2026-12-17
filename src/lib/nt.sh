@@ -44,6 +44,32 @@ nt_list_files() {
   fi | sort -V
 }
 
+## Print the path for a new note under a root directory
+## ${1}: note root directory
+## ${2}: filename suffix
+## remaining arguments: filename words (defaults to a UTC timestamp)
+nt_new_note_path() {
+  local -r root="${1}"
+  local -r suffix="${2}"
+  shift 2
+
+  if [[ "$#" -gt 0 ]]; then
+    local -a words=("$@")
+    local IFS=_
+    printf '%s\n' "${root}/${words[*]}${suffix}"
+    return
+  fi
+
+  local filename path
+  while :; do
+    filename="$(date -u +%Y%m%d_%H%M%S)${suffix}"
+    path="${root}/${filename}"
+    [[ ! -e "${path}" ]] && break
+    sleep 1
+  done
+  printf '%s\n' "${path}"
+}
+
 ## Select note files with 'nt list' and optional 'fzf -m'
 ## Common list options are read from the global 'args' array
 nt_select_notes() {
@@ -52,7 +78,11 @@ nt_select_notes() {
   [[ "${args["--no-match"]}" == "1" ]] && list_args+=(--no-match)
   [[ "${args["--absolute"]}" == "1" ]] && list_args+=(--absolute)
   [[ "${args["--hidden"]}" == "1" ]] && list_args+=(--hidden)
-  [[ -n "${args["expression"]:-}" ]] && list_args+=(-- "${args["expression"]}")
+  if [[ -n "${args["expression"]:-}" ]]; then
+    local -a words=()
+    eval "words=(${args["expression"]})"
+    list_args+=(-- "${words[@]}")
+  fi
 
   local output
   output="$("${nt}" list "${list_args[@]}")" || return 1
@@ -93,6 +123,43 @@ nt_select_notes() {
   else
     printf '%s\n' "${listed[@]}"
   fi
+}
+
+## Delegate to 'nt <command> @task' forwarding common list options
+## ${1}: nt command name
+## remaining arguments: extra command-specific flags
+nt_task_command() {
+  local -r command_name="${1}"
+  shift
+  local -r dir="$(realpath "$(nt_dir)")"
+  if [[ ! -d "${dir}" ]]; then
+    printf 'nt: notes directory not found: %s\n' "${dir}" >&2
+    return 1
+  fi
+  mkdir -p -- "${dir}/task" || return 1
+
+  local -r nt="$(realpath "${BASH_SOURCE[0]}")"
+  local -a command_args=(@task)
+  [[ "${args["--no-match"]:-}" == "1" ]] && command_args+=(--no-match)
+  [[ "${args["--absolute"]:-}" == "1" ]] && command_args+=(--absolute)
+  [[ "${args["--hidden"]:-}" == "1" ]] && command_args+=(--hidden)
+  command_args+=("$@")
+  if [[ -n "${args["expression"]:-}" ]]; then
+    local -a words=()
+    eval "words=(${args["expression"]})"
+    command_args+=(-- "${words[@]}")
+  fi
+  "${nt}" "${command_name}" "${command_args[@]}"
+}
+
+## Print a file without its leading YAML frontmatter, if present
+## ${1}: file path
+nt_strip_metadata() {
+  awk '
+    NR == 1 && $0 == "---" { in_header = 1; next }
+    in_header && $0 == "---" { in_header = 0; next }
+    !in_header { print }
+  ' "${1}"
 }
 
 ## Print the absolute path of a note listed by 'nt list'

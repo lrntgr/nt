@@ -8,25 +8,40 @@ if [[ ! -d "${dir}" ]]; then
   return 1
 fi
 
-local expression="${args["expression"]:-}"
-local no_match="${args["--no-match"]:-}"
+local -a targets=()
+if [[ -n "${args["expression"]:-}" ]]; then
+  eval "targets=(${args["expression"]})"
+fi
 
 # A leading @book targets a subdirectory of NT_DIR
-local root="${dir}"
-if [[ "${expression}" == @* ]]; then
-  local book="${expression#@}"
+local book=""
+if [[ "${#targets[@]}" -gt 0 && "${targets[0]}" == @* ]]; then
+  book="${targets[0]#@}"
   if [[ -z "${book}" ]]; then
     printf 'nt: invalid book name: @\n' >&2
     return 1
   fi
+  targets=("${targets[@]:1}")
+fi
+
+local expression=""
+if [[ "${#targets[@]}" -eq 1 ]]; then
+  expression="${targets[0]}"
+elif [[ "${#targets[@]}" -gt 1 ]]; then
+  local IFS=' '
+  expression="${targets[*]}"
+fi
+
+local root="${dir}"
+if [[ -n "${book}" ]]; then
   root="${dir}/${book}"
-  expression=""
   if [[ ! -d "${root}" ]]; then
     printf 'nt: book not found: %s\n' "${book}" >&2
     return 1
   fi
 fi
 
+local no_match="${args["--no-match"]:-}"
 if [[ -n "${no_match}" && -z "${expression}" ]]; then
   printf 'nt: --no-match requires an expression\n' >&2
   return 1

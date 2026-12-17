@@ -63,6 +63,7 @@ Creates a new note file under `NT_DIR` and edits it with `${VISUAL}` or `${EDITO
 - with no arguments, uses a UTC timestamp (e.g. `20261220_231105.md`); if that filename already exists, waits for the next second and retries
 - arguments may be given after `--`
 - `--no-edit` (short `-E`) only creates the file, without opening the editor
+- `new` is an alias for `nt add`
 
 ## `nt rm`
 
@@ -77,3 +78,18 @@ Removes note files under `NT_DIR`.
 - removed notes are first copied to `${TMPDIR:-/tmp}/nt`, preserving their path relative to `NT_DIR`, then deleted
 - prints that directory when at least one note was removed
 - `--quiet` (short `-q`) suppresses that output
+
+## `nt task`
+
+Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automatically when needed.
+
+- `nt task add` (alias `nt task new`) creates a task note and is the default when `nt task` is run without a sub-command
+- `nt task list` behaves like `nt list @task` and forwards `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression
+- `nt task show` behaves like `nt show @task`, forwarding show options
+- `nt task edit` behaves like `nt edit @task`, forwarding edit options
+- `nt task rm` behaves like `nt rm @task`, forwarding rm options
+- the `fzf` preview for `nt task show`, `nt task edit`, and `nt task rm` omits the YAML metadata header unless `--preview-metadata` is given
+- `nt task add` behaves like `nt add @task`, creating the note with a YAML metadata header:
+    - `status: OPENED` and `priority: 50` are mandatory defaults
+    - `tags:` is left empty initially
+    - `--no-edit` (short `-E`) only creates the task file, without opening the editor

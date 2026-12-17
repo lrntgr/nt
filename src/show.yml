@@ -11,6 +11,7 @@ dependencies:
 args:
 - name: expression
   help: Filter note files by path expression, or target @book
+  repeatable: true
 
 flags:
 - long: --absolute

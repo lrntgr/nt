@@ -27,6 +27,13 @@ local -r renderer="$(
 )"
 [[ -n "${renderer}" ]] || return 1
 local -r renderer_name="${renderer##*/}"
+
+# Omit task metadata from fzf previews unless requested
+local strip_metadata=0
+if [[ -n "${FZF_PREVIEW_LINES:-}" && "${NT_PREVIEW_METADATA:-1}" == "0" ]]; then
+  strip_metadata=1
+fi
+
 local path fullpath
 for path in "${picked[@]}"; do
   fullpath="$(nt_note_path "${path}" "${dir}")" || return 1
@@ -39,14 +46,20 @@ for path in "${picked[@]}"; do
   # Use the visual editor when requested, otherwise a renderer
   if [[ "${#nt_editor[@]}" -gt 0 ]]; then
     "${nt_editor[@]}" "${fullpath}"
-  elif [[ "${renderer_name}" == "bat" ]]; then
-    # Keep 'bat' decorations off, and highlight Markdown notes
-    local -a bat_args=(--style=plain)
-    [[ -n "${FZF_PREVIEW_LINES:-}" ]] && bat_args+=(--color=always)
-    [[ "${fullpath}" == *.md ]] && bat_args+=(--language markdown)
-    "${renderer}" "${bat_args[@]}" "${fullpath}"
   else
-    "${renderer}" "${fullpath}"
+    local -a render_args=()
+    if [[ "${renderer_name}" == "bat" ]]; then
+      # Keep 'bat' decorations off, and highlight Markdown notes
+      render_args=(--style=plain)
+      [[ -n "${FZF_PREVIEW_LINES:-}" ]] && render_args+=(--color=always)
+      [[ "${fullpath}" == *.md ]] && render_args+=(--language markdown)
+    fi
+
+    if [[ "${strip_metadata}" == "1" ]]; then
+      nt_strip_metadata "${fullpath}" | "${renderer}" "${render_args[@]}"
+    else
+      "${renderer}" "${render_args[@]}" "${fullpath}"
+    fi
   fi
 
   # Close enclosure, ensuring the footer starts on a new line
