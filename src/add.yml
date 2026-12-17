@@ -1,4 +1,5 @@
 name: add
+alias: a
 help: Create and edit a new note file under NT_DIR
 filename: add.sh
 

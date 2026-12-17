@@ -1,4 +1,5 @@
 name: list
+alias: l
 help: List note files under NT_DIR
 filename: list.sh
 

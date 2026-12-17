@@ -1,4 +1,5 @@
 name: show
+alias: s
 help: Show note files under NT_DIR
 filename: show.sh
 

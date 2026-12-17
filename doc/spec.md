@@ -10,6 +10,7 @@
     2. the nearest `.nt/` directory found by walking up from the current working directory
     3. an XDG-compliant location (e.g. `~/.local/share/nt/`)
 - `nt` is organized into sub-commands, each with its own scope and options
+    - each sub-command has a single-letter alias (e.g. `nt a` for `nt add`, `nt r` for `nt rm`)
     - options are long (`--foo-bar`) with short lowercase single-letter aliases (`-f`)
     - negated options use `--no-foo-bar` and an uppercase short alias (`-F`)
     - options and behavior must be consistent across sub-commands

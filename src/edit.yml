@@ -1,4 +1,5 @@
 name: edit
+alias: e
 help: Edit note files under NT_DIR
 filename: edit.sh
 
