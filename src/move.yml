@@ -1,0 +1,42 @@
+name: move
+alias: [mv, m]
+help: Move or rename note files under NT_DIR
+filename: move.sh
+
+args:
+- name: expression
+  help: Filter note files by path expression, or target @book
+  repeatable: true
+
+flags:
+- long: --absolute
+  short: -a
+  help: Print absolute paths
+
+- long: --all
+  help: Move all listed notes without fzf picking
+
+- long: --hidden
+  help: Include hidden files (dotfiles)
+
+- long: --no-match
+  short: -M
+  help: Invert the expression (move files that do not match)
+
+- long: --no-preview
+  short: -P
+  help: Disable the fzf preview
+
+- long: --raw
+  help: Start with an empty filename instead of the current name
+
+- long: --to
+  arg: book
+  help: Target book to move notes into (@name)
+
+examples:
+- nt move
+- nt move --all
+- nt move --raw
+- nt move --to @foo
+- nt move -- foo

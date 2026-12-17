@@ -92,6 +92,52 @@ commands:
   - nt task edit --batch
   - nt task edit -- foo
 
+- name: move
+  alias: [mv, m]
+  help: Move or rename task notes
+  filename: task_move.sh
+
+  args:
+  - name: expression
+    help: Filter task notes by path expression
+    repeatable: true
+
+  flags:
+  - long: --absolute
+    short: -a
+    help: Print absolute paths
+
+  - long: --all
+    help: Move all listed tasks without fzf picking
+
+  - long: --hidden
+    help: Include hidden files (dotfiles)
+
+  - long: --no-match
+    short: -M
+    help: Invert the expression (move tasks that do not match)
+
+  - long: --no-preview
+    short: -P
+    help: Disable the fzf preview
+
+  - long: --preview-metadata
+    help: Include the YAML metadata header in the fzf preview
+
+  - long: --raw
+    help: Start with an empty filename instead of the current name
+
+  - long: --to
+    arg: book
+    help: Target book to move tasks into (@name)
+
+  examples:
+  - nt task move
+  - nt task move --all
+  - nt task move --raw
+  - nt task move --to @foo
+  - nt task move -- foo
+
 - name: show
   help: Show task notes
   filename: task_show.sh

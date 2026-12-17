@@ -65,6 +65,20 @@ Creates a new note file under `NT_DIR` and edits it with `${VISUAL}` or `${EDITO
 - `--no-edit` (short `-E`) only creates the file, without opening the editor
 - `new` is an alias for `nt add`
 
+## `nt move`
+
+Moves or renames note files under `NT_DIR`, with aliases `mv` and `m`.
+
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
+- if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
+    - the `fzf` picker shows a preview via `nt show` unless `--no-preview` (short `-P`) is given
+- `--all` skips `fzf` picking and selects every listed note
+- asks for a new filename for each picked note, prefilled with the current filename so pressing enter is a no-op
+- relative new names resolve against the target book or the note's current directory
+- `--to @book` moves notes into the given book directory (creating it if needed)
+- `--raw` starts with an empty filename instead of the current name
+- an empty filename or an unchanged destination is a no-op
+
 ## `nt rm`
 
 Removes note files under `NT_DIR`.
@@ -87,8 +101,9 @@ Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automa
 - `nt task list` behaves like `nt list @task` and forwards `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression
 - `nt task show` behaves like `nt show @task`, forwarding show options
 - `nt task edit` behaves like `nt edit @task`, forwarding edit options
+- `nt task move` (aliases `nt task mv` and `nt task m`) behaves like `nt move @task`, forwarding move options
 - `nt task rm` behaves like `nt rm @task`, forwarding rm options
-- the `fzf` preview for `nt task show`, `nt task edit`, and `nt task rm` omits the YAML metadata header unless `--preview-metadata` is given
+- the `fzf` preview for `nt task show`, `nt task edit`, `nt task move`, and `nt task rm` omits the YAML metadata header unless `--preview-metadata` is given
 - `nt task add` behaves like `nt add @task`, creating the note with a YAML metadata header:
     - `status: OPENED` and `priority: 50` are mandatory defaults
     - `tags:` is left empty initially
