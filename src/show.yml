@@ -10,7 +10,7 @@ dependencies:
 
 args:
 - name: expression
-  help: Filter note files by path expression
+  help: Filter note files by path expression, or target @book
 
 flags:
 - long: --absolute
@@ -48,3 +48,4 @@ examples:
 - nt show --visual
 - nt show -- foo
 - nt show --no-match -- foo
+- nt show @foo

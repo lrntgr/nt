@@ -5,7 +5,7 @@ filename: rm.sh
 
 args:
 - name: expression
-  help: Filter note files by path expression
+  help: Filter note files by path expression, or target @book
 
 flags:
 - long: --absolute
@@ -38,3 +38,4 @@ examples:
 - nt rm --hidden
 - nt rm -- foo
 - nt rm --no-match -- foo
+- nt rm @foo

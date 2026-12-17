@@ -17,18 +17,34 @@ fi
 local suffix=".md"
 [[ "${args["--no-markdown"]}" == "1" ]] && suffix=""
 
-local filename path
+local -a words=()
 if [[ -n "${args["name"]:-}" ]]; then
-  local -a words=()
   eval "words=(${args["name"]})"
+fi
+
+# A leading @book selects and creates a subdirectory of NT_DIR
+local root="${dir}"
+if [[ "${#words[@]}" -gt 0 && "${words[0]}" == @* ]]; then
+  local book="${words[0]#@}"
+  if [[ -z "${book}" ]]; then
+    printf 'nt: invalid book name: @\n' >&2
+    return 1
+  fi
+  root="${dir}/${book}"
+  mkdir -p -- "${root}" || return 1
+  words=("${words[@]:1}")
+fi
+
+local filename path
+if [[ "${#words[@]}" -gt 0 ]]; then
   local IFS=_
   filename="${words[*]}${suffix}"
-  path="${dir}/${filename}"
+  path="${root}/${filename}"
 else
   # Wait for the next second when the timestamp filename already exists
   while :; do
     filename="$(date -u +%Y%m%d_%H%M%S)${suffix}"
-    path="${dir}/${filename}"
+    path="${root}/${filename}"
     [[ ! -e "${path}" ]] && break
     sleep 1
   done

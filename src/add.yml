@@ -5,7 +5,7 @@ filename: add.sh
 
 args:
 - name: name
-  help: Note name words (defaults to a UTC timestamp)
+  help: Note name words, optionally starting with @book (defaults to a UTC timestamp)
   repeatable: true
 
 flags:
@@ -22,3 +22,4 @@ examples:
 - nt add foo bar toto
 - nt add -- super nickel
 - nt add --no-edit --no-markdown foo bar
+- nt add @bar abc

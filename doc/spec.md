@@ -9,6 +9,7 @@
     1. `${NT_DIR}`, if set
     2. the nearest `.nt/` directory found by walking up from the current working directory
     3. an XDG-compliant location (e.g. `~/.local/share/nt/`)
+- notes can be organized into books: subdirectories of `NT_DIR`; commands accept `@book` to target `${NT_DIR}/<book>`
 - `nt` is organized into sub-commands, each with its own scope and options
     - each sub-command has a single-letter alias (e.g. `nt a` for `nt add`, `nt r` for `nt rm`)
     - options are long (`--foo-bar`) with short lowercase single-letter aliases (`-f`)
@@ -20,6 +21,7 @@
 Lists all note files under `NT_DIR`. Defaults when `nt` is run without a sub-command.
 
 - one note per line, in human-friendly order (alphabetical, with numeric ordering)
+- a `@book` argument targets note files under `${NT_DIR}/<book>` instead of filtering
 - paths are relative to `NT_DIR` by default; absolute with `--absolute`
 - `--hidden` also includes hidden files (dotfiles)
 - an optional expression, given directly or after `--`, filters the listing: only note files whose path matches the expression are shown
@@ -30,7 +32,7 @@ Lists all note files under `NT_DIR`. Defaults when `nt` is run without a sub-com
 
 Prints the content of note files under `NT_DIR`, via `bat` or `cat`.
 
-- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression after `--`
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise shows all listed notes
 - `--all` skips `fzf` picking and shows every listed note
 - renders content with `bat`, falling back to `cat`
@@ -44,7 +46,7 @@ Prints the content of note files under `NT_DIR`, via `bat` or `cat`.
 
 Edits note files under `NT_DIR`, using `${VISUAL}` or `${EDITOR}`.
 
-- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression after `--`
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
 - `--all` skips `fzf` picking and selects every listed note
 - opens each picked note one at a time by default
@@ -55,6 +57,7 @@ Edits note files under `NT_DIR`, using `${VISUAL}` or `${EDITOR}`.
 Creates a new note file under `NT_DIR` and edits it with `${VISUAL}` or `${EDITOR}`.
 
 - filename words are joined with `_` and end with `.md` unless `--no-markdown` (short `-M`) is given (e.g. `nt add foo bar toto` creates `foo_bar_toto.md`)
+- a leading `@book` word selects and creates `${NT_DIR}/<book>` and is not part of the filename (e.g. `nt add @bar abc` creates `${NT_DIR}/bar/abc.md`)
 - with no arguments, uses a UTC timestamp (e.g. `20261220_231105.md`); if that filename already exists, waits for the next second and retries
 - arguments may be given after `--`
 - `--no-edit` (short `-E`) only creates the file, without opening the editor
@@ -63,7 +66,7 @@ Creates a new note file under `NT_DIR` and edits it with `${VISUAL}` or `${EDITO
 
 Removes note files under `NT_DIR`.
 
-- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression after `--`
+- uses `nt list` under the hood, forwarding `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression or `@book` after `--`
 - if more than one note is listed and `fzf` is available, picks notes with `fzf -m`; otherwise selects all listed notes
 - `--all` skips `fzf` picking and selects every listed note
 - asks for a Y/N confirmation before removing each picked note

@@ -11,6 +11,22 @@ fi
 local expression="${args["expression"]:-}"
 local no_match="${args["--no-match"]:-}"
 
+# A leading @book targets a subdirectory of NT_DIR
+local root="${dir}"
+if [[ "${expression}" == @* ]]; then
+  local book="${expression#@}"
+  if [[ -z "${book}" ]]; then
+    printf 'nt: invalid book name: @\n' >&2
+    return 1
+  fi
+  root="${dir}/${book}"
+  expression=""
+  if [[ ! -d "${root}" ]]; then
+    printf 'nt: book not found: %s\n' "${book}" >&2
+    return 1
+  fi
+fi
+
 if [[ -n "${no_match}" && -z "${expression}" ]]; then
   printf 'nt: --no-match requires an expression\n' >&2
   return 1
@@ -18,7 +34,7 @@ fi
 
 # Get an array of note files
 local -a files
-mapfile -t files < <(nt_list_files "${deps["file_finder"]}" "${dir}")
+mapfile -t files < <(nt_list_files "${deps["file_finder"]}" "${root}")
 [[ "${#files[@]}" -eq 0 ]] && return 0
 
 # Convert to paths relative to NT_DIR
