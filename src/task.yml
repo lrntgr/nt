@@ -4,6 +4,7 @@ help: Manage task notes under the @task book
 
 commands:
 - name: list
+  alias: l
   help: List task notes
   filename: task_list.sh
 
@@ -31,7 +32,7 @@ commands:
   - nt task list --no-match -- foo
 
 - name: add
-  alias: new
+  alias: [a, new]
   help: Create and edit a new task note
   filename: task_add.sh
   default: force
@@ -52,6 +53,7 @@ commands:
   - nt task add --no-edit foo bar
 
 - name: edit
+  alias: e
   help: Edit task notes
   filename: task_edit.sh
 
@@ -139,6 +141,7 @@ commands:
   - nt task move -- foo
 
 - name: show
+  alias: s
   help: Show task notes
   filename: task_show.sh
 
@@ -187,6 +190,7 @@ commands:
   - nt task show -- foo
 
 - name: rm
+  alias: r
   help: Remove task notes
   filename: task_rm.sh
 

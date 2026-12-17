@@ -97,6 +97,7 @@ Removes note files under `NT_DIR`.
 
 Manages task notes under the `@task` book (`${NT_DIR}/task`), creating it automatically when needed.
 
+- task sub-commands have single-letter aliases: `l`, `a`, `e`, `m`, `s`, `r`
 - `nt task add` (alias `nt task new`) creates a task note and is the default when `nt task` is run without a sub-command
 - `nt task list` behaves like `nt list @task` and forwards `--absolute`, `--hidden`, `--no-match` (short `-M`), and the optional expression
 - `nt task show` behaves like `nt show @task`, forwarding show options
