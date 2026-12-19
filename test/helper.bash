@@ -23,6 +23,24 @@ note() {
   printf '%s\n' "${2:-}" >"${path}"
 }
 
+task() {
+  local path="${NT_DIR}/task/${1}"
+  local status="${2:-OPENED}"
+  local priority="${3:-50}"
+  local tags="${4:-}"
+  local body="${5:-body}"
+  mkdir -p "$(dirname "${path}")"
+  {
+    printf '%s\n' '---' "status: ${status}" "priority: ${priority}"
+    if [[ -n "${tags}" ]]; then
+      printf '%s\n' "tags: ${tags}"
+    else
+      printf '%s\n' 'tags:'
+    fi
+    printf '%s\n' '---' "${body}"
+  } >"${path}"
+}
+
 run_stdin() {
   local input="${1}"
   shift
@@ -33,8 +51,25 @@ fake_fzf() {
   cat >"${BIN_DIR}/fzf" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$@" >"${FZF_ARGS_LOG}"
+preview=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+  --preview)
+    preview="${2:-}"
+    shift 2
+    ;;
+  *) shift ;;
+  esac
+done
 cat >"${FZF_INPUT_LOG}"
-grep -F -- "${FZF_PICK}" "${FZF_INPUT_LOG}" || true
+line="$(grep -F -- "${FZF_PICK}" "${FZF_INPUT_LOG}" || true)"
+if [[ "${FZF_RUN_PREVIEW:-}" == "1" && -n "${preview}" ]]; then
+  field="${line%% *}"
+  preview="${preview//\{1\}/${field}}"
+  preview="${preview//\{\}/${line}}"
+  FZF_PREVIEW_LINES=10 bash -c "${preview}" >"${FZF_PREVIEW_LOG}" 2>&1
+fi
+printf '%s\n' "${line}"
 EOF
   chmod +x "${BIN_DIR}/fzf"
 }
