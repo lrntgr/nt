@@ -10,12 +10,12 @@ jobs = 1
 
 [tasks.check]
 alias = "c"
-description = "Validate, generate, then run shellcheck"
-run = "bashly validate && bashly generate && shellcheck nt"
+description = "Validate, then run shellcheck"
+run = "bashly validate && shellcheck nt"
 
 [tasks.default]
-description = "Run format, check, and generate"
-depends = ["format", "check", "generate"]
+description = "Run format, generate, check, and test"
+depends = ["format", "generate", "check", "test"]
 
 [tasks.format]
 alias = "f"
@@ -26,6 +26,11 @@ run = "shfmt -w -i 2 src"
 alias = "g"
 description = "Generate the nt script"
 run = "bashly generate"
+
+[tasks.test]
+alias = "t"
+description = "Run tests with bats"
+run = "bats test/*.sh"
 
 [tasks.watch]
 alias = "w"
