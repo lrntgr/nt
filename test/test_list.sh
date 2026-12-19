@@ -1,22 +1,6 @@
 #!/usr/bin/env bats
 
-bats_require_minimum_version 1.5.0
-
-setup() {
-  NT="$(realpath "${BATS_TEST_DIRNAME}/../nt")"
-  NT_DIR="$(realpath "$(mktemp -d)")"
-  export NT_DIR
-}
-
-teardown() {
-  rm -rf "${NT_DIR}"
-}
-
-note() {
-  local path="${NT_DIR}/${1}"
-  mkdir -p "$(dirname "${path}")"
-  : >"${path}"
-}
+load helper
 
 @test "lists notes recursively in human-friendly order" {
   note b.md

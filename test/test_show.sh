@@ -1,53 +1,6 @@
 #!/usr/bin/env bats
 
-bats_require_minimum_version 1.5.0
-
-setup() {
-  NT="$(realpath "${BATS_TEST_DIRNAME}/../nt")"
-  TMP_DIR="$(realpath "$(mktemp -d)")"
-  NT_DIR="${TMP_DIR}/notes"
-  BIN_DIR="${TMP_DIR}/bin"
-  mkdir -p "${NT_DIR}" "${BIN_DIR}"
-  export NT_DIR
-}
-
-teardown() {
-  rm -rf "${TMP_DIR}"
-}
-
-note() {
-  local path="${NT_DIR}/${1}"
-  mkdir -p "$(dirname "${path}")"
-  printf '%s\n' "${2}" >"${path}"
-}
-
-fake_fzf() {
-  cat >"${BIN_DIR}/fzf" <<'EOF'
-#!/usr/bin/env bash
-printf '%s\n' "$@" >"${FZF_ARGS_LOG}"
-cat >"${FZF_INPUT_LOG}"
-grep -F -- "${FZF_PICK}" "${FZF_INPUT_LOG}" || true
-EOF
-  chmod +x "${BIN_DIR}/fzf"
-}
-
-fake_bat() {
-  cat >"${BIN_DIR}/bat" <<'EOF'
-#!/usr/bin/env bash
-printf '%s\n' "$@" >"${BAT_ARGS_LOG}"
-for file; do :; done
-cat "${file}"
-EOF
-  chmod +x "${BIN_DIR}/bat"
-}
-
-fake_vim() {
-  cat >"${BIN_DIR}/vim" <<'EOF'
-#!/usr/bin/env bash
-printf '%s\n' "$@" >"${VISUAL_ARGS_LOG}"
-EOF
-  chmod +x "${BIN_DIR}/vim"
-}
+load helper
 
 @test "shows a single note with cat" {
   note a.md "alpha"
