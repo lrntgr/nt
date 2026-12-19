@@ -1,0 +1,2 @@
+# Keep arguments like '-foo' intact for tag operations
+compact_short_flags: false

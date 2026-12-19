@@ -10,11 +10,11 @@ mapfile -t paths <<<"${output}"
 
 local -r dir="$(realpath "$(nt_dir)")/task"
 local -a rows=()
-local path fullpath metadata status priority rank
+local path fullpath metadata status priority tags rank
 for path in "${paths[@]}"; do
   fullpath="$(nt_note_path "${path}" "${dir}")" || return 1
   metadata="$(nt_task_metadata "${fullpath}")" || return 1
-  IFS=$'\t' read -r status priority <<<"${metadata}"
+  IFS=$'\t' read -r status priority tags <<<"${metadata}"
 
   # Filter CLOSED tasks unless requested, or keep only CLOSED ones
   if [[ "${args["--only-closed"]}" == "1" ]]; then
@@ -28,7 +28,7 @@ for path in "${paths[@]}"; do
   CLOSED) rank=1 ;;
   *) rank=2 ;;
   esac
-  rows+=("${rank}"$'\t'"${priority}"$'\t'"${status}"$'\t'"${path}")
+  rows+=("${rank}"$'\t'"${priority}"$'\t'"${status}"$'\t'"${path}"$'\t'"${tags}")
 done
 [[ "${#rows[@]}" -eq 0 ]] && return 0
 
@@ -41,17 +41,17 @@ mapfile -t sorted <<<"${sorted_output}"
 local row max_path=4
 if [[ "${args["--no-table"]}" != "1" ]]; then
   for row in "${sorted[@]}"; do
-    IFS=$'\t' read -r rank priority status path <<<"${row}"
+    IFS=$'\t' read -r rank priority status path tags <<<"${row}"
     [[ "${#path}" -gt "${max_path}" ]] && max_path="${#path}"
   done
-  printf '%-*s %-10s %s\n' "${max_path}" "TASK" "STATUS" "PRIORITY"
+  printf '%-*s %-10s %-8s %s\n' "${max_path}" "TASK" "STATUS" "PRIORITY" "TAGS"
 fi
 
 for row in "${sorted[@]}"; do
-  IFS=$'\t' read -r rank priority status path <<<"${row}"
+  IFS=$'\t' read -r rank priority status path tags <<<"${row}"
   if [[ "${args["--no-table"]}" == "1" ]]; then
     printf '%s\n' "${path}"
   else
-    printf '%-*s %-10s %s\n' "${max_path}" "${path}" "${status}" "${priority}"
+    printf '%-*s %-10s %-8s %s\n' "${max_path}" "${path}" "${status}" "${priority}" "${tags}"
   fi
 done

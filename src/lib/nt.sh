@@ -388,16 +388,31 @@ nt_task_set_field() {
   [[ "${closing}" -eq -1 ]] && return 1
 
   local -a out=(---)
-  local found=0 line
+  local found=0 line skip_items=0
   for ((i = 1; i < closing; i++)); do
     line="${lines[i]}"
+    if [[ "${skip_items}" -eq 1 && "${line}" =~ ^[[:space:]]*-[[:space:]]+ ]]; then
+      continue
+    fi
+    skip_items=0
     if [[ "${line}" == "${field}:"* ]]; then
-      line="${field}: ${value}"
+      if [[ -z "${value}" ]]; then
+        line="${field}:"
+      else
+        line="${field}: ${value}"
+      fi
       found=1
+      [[ "${field}" == "tags" ]] && skip_items=1
     fi
     out+=("${line}")
   done
-  [[ "${found}" -eq 0 ]] && out+=("${field}: ${value}")
+  if [[ "${found}" -eq 0 ]]; then
+    if [[ -z "${value}" ]]; then
+      out+=("${field}:")
+    else
+      out+=("${field}: ${value}")
+    fi
+  fi
   out+=(---)
   [[ $((closing + 1)) -lt "${#lines[@]}" ]] && out+=("${lines[@]:closing+1}")
   printf '%s\n' "${out[@]}" >"${file}" || return 1
@@ -410,15 +425,30 @@ nt_task_set_status() {
   nt_task_set_field "${1}" "status" "${2}"
 }
 
-## Print tab-separated status and priority from a task note header
+## Print tab-separated status, priority, and tags from a task note header
 ## ${1}: task file path
 nt_task_metadata() {
   awk '
     NR == 1 && $0 == "---" { in_header = 1; next }
     in_header && $0 == "---" { exit }
+    in_header && /^tags:/ {
+      sub(/^tags:[[:space:]]*/, "")
+      sub(/[[:space:]]+$/, "")
+      tags = $0
+      in_tags = (tags == "")
+      next
+    }
+    in_tags && /^[[:space:]]*-[[:space:]]+/ {
+      item = $0
+      sub(/^[[:space:]]*-[[:space:]]+/, "", item)
+      sub(/[[:space:]]+$/, "", item)
+      if (item != "") tags = tags (tags == "" ? "" : ",") item
+      next
+    }
+    in_tags { in_tags = 0 }
     in_header && /^status:/ { sub(/^status:[[:space:]]*/, ""); sub(/[[:space:]]+$/, ""); status = $0 }
     in_header && /^priority:/ { sub(/^priority:[[:space:]]*/, ""); sub(/[[:space:]]+$/, ""); priority = $0 }
-    END { print status "\t" priority }
+    END { print status "\t" priority "\t" tags }
   ' "${1}"
 }
 

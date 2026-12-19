@@ -41,7 +41,7 @@ for path in "${picked[@]}"; do
   fullpath="$(nt_note_path "${path}" "${task_dir}")" || return 1
   display="$(realpath --relative-to="${task_dir}" "${fullpath}")" || return 1
   metadata="$(nt_task_metadata "${fullpath}")" || return 1
-  IFS=$'\t' read -r status priority <<<"${metadata}"
+  IFS=$'\t' read -r status priority _tags <<<"${metadata}"
   [[ "${priority}" =~ ^-?[0-9]+$ ]] || priority=0
   new_priority=$((priority + amount))
   nt_task_set_field "${fullpath}" "priority" "${new_priority}" || return 1

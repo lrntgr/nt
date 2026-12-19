@@ -171,6 +171,54 @@ commands:
   - nt task bump -- -10
   - nt task bump --all 20
 
+- name: tag
+  alias: t
+  help: Add or remove task tags
+  filename: task_tag.sh
+
+  catch_all:
+    label: ARG
+    help: Tag operations (+tag to add, -tag to remove), then an optional filter expression
+
+  flags:
+  - long: --absolute
+    short: -a
+    help: Print absolute paths
+
+  - long: --all
+    help: Tag all listed tasks without fzf picking
+
+  - long: --closed
+    short: -c
+    help: Include CLOSED tasks
+
+  - long: --hidden
+    help: Include hidden files (dotfiles)
+
+  - long: --no-match
+    short: -M
+    help: Invert the expression (tag tasks that do not match)
+
+  - long: --no-preview
+    short: -P
+    help: Disable the fzf preview
+
+  - long: --no-table
+    short: -T
+    help: Select from plain note paths instead of the table
+
+  - long: --only-closed
+    help: Select only CLOSED tasks
+
+  - long: --preview-metadata
+    help: Include the YAML metadata header in the fzf preview
+
+  examples:
+  - nt task tag +foo
+  - nt task tag +bar -foo
+  - nt task tag --all +foo
+  - nt task tag +foo -- foo
+
 - name: move
   alias: [mv, m]
   help: Move or rename task notes
