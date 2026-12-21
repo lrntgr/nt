@@ -21,6 +21,14 @@
     - commands without a selection phase accept `--replay` as a no-op
     - `list` and `task list` with `--replay` print the replayed notes without filtering or reordering them
 
+## `nt info`
+
+Prints an overview of the notes directory, with alias `nt i`.
+
+- prints the resolved `NT_DIR` path as `NT_DIR: <path>`
+- prints the number of note files under `NT_DIR`, including hidden files, as `Notes: <count>`
+- prints the number of task files under the `@task` book, including opened and closed tasks, as `Tasks: <count>`
+
 ## `nt list`
 
 Lists all note files under `NT_DIR`. Defaults when `nt` is run without a sub-command.

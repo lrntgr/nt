@@ -5,6 +5,7 @@ version: 0.1.0
 commands:
 - import: src/add.yml
 - import: src/edit.yml
+- import: src/info.yml
 - import: src/list.yml
 - import: src/move.yml
 - import: src/remove.yml

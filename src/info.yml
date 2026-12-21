@@ -1,0 +1,16 @@
+name: info
+alias: i
+help: Show notes directory and counts
+filename: info.sh
+
+dependencies:
+  file_finder:
+    command: [fd, find]
+    help: Install 'fd' or use the standard 'find'
+
+flags:
+- long: --replay
+  help: Replay notes picked by the previous command
+
+examples:
+- nt info
