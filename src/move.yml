@@ -34,6 +34,9 @@ flags:
   arg: book
   help: Target book to move notes into (@name)
 
+- long: --replay
+  help: Replay notes picked by the previous command
+
 examples:
 - nt move
 - nt move --all

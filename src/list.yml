@@ -29,6 +29,9 @@ flags:
   short: -M
   help: Invert the expression (list files that do not match)
 
+- long: --replay
+  help: Replay notes picked by the previous command
+
 examples:
 - nt list
 - nt list --absolute

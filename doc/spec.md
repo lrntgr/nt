@@ -15,6 +15,11 @@
     - options are long (`--foo-bar`); short aliases, when present, are lowercase single letters (`-f`)
     - negated options use `--no-foo-bar` and an uppercase short alias (`-F`)
     - options and behavior must be consistent across sub-commands
+- every sub-command accepts `--replay`: it bypasses the filtering and picking phase and reuses the notes selected by the previous command
+    - selection commands record the notes they end up operating on, whether picked with `fzf`, selected with `--all`, or auto-selected
+    - replay state is scoped to the shell environment (identified by `NT_REPLAY_SESSION`, defaulting to the invoking shell process) so concurrent shells do not interfere
+    - commands without a selection phase accept `--replay` as a no-op
+    - `list` and `task list` with `--replay` print the replayed notes without filtering or reordering them
 
 ## `nt list`
 

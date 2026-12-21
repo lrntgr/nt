@@ -33,6 +33,7 @@ for path in "${picked[@]}"; do
   mkdir -p -- "$(dirname "${backup}")" || return 1
   cp -p -- "${fullpath}" "${backup}" || return 1
   rm -- "${fullpath}" || return 1
+  nt_replay_replace_path "${fullpath}" "" || return 1
   removed=$((removed + 1))
 done
 

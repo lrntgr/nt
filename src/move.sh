@@ -48,4 +48,5 @@ for path in "${picked[@]}"; do
 
   mkdir -p -- "$(dirname "${target}")" || return 1
   mv -- "${fullpath}" "${target}" || return 1
+  nt_replay_replace_path "${fullpath}" "$(realpath -m "${target}")" || return 1
 done

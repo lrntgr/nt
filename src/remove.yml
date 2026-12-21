@@ -35,6 +35,9 @@ flags:
   short: -y
   help: Assume yes for all confirmations
 
+- long: --replay
+  help: Replay notes picked by the previous command
+
 examples:
 - nt remove
 - nt remove --all

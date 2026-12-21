@@ -1,3 +1,33 @@
+## Print an identifier for the invoking shell environment
+## Skips forked bash subshells (e.g. command substitutions) by walking up
+## through processes that have not been exec'd yet (PF_FORKNOEXEC)
+nt_replay_detect_session() {
+  local pid="${PPID}"
+  local line parent flags
+  local -a fields=()
+  while [[ -r "/proc/${pid}/stat" ]]; do
+    IFS= read -r line <"/proc/${pid}/stat" || break
+    line="${line##*) }"
+    read -r -a fields <<<"${line}"
+    flags="${fields[6]:-}"
+    if [[ "${flags}" =~ ^[0-9]+$ ]] && (((flags & 64) == 0)); then
+      break
+    fi
+    parent="${fields[1]:-}"
+    if [[ ! "${parent}" =~ ^[0-9]+$ || "${parent}" -le 1 || "${parent}" == "${pid}" ]]; then
+      break
+    fi
+    pid="${parent}"
+  done
+  printf '%s\n' "${pid}"
+}
+
+# Scope replay state to the invoking shell environment (inherited by nested nt calls)
+if [[ -z "${NT_REPLAY_SESSION:-}" ]]; then
+  NT_REPLAY_SESSION="$(nt_replay_detect_session)"
+  export NT_REPLAY_SESSION
+fi
+
 ## Resolve the notes root directory (NT_DIR)
 nt_dir() {
   # Check if 'NT_DIR' env variable
@@ -105,10 +135,82 @@ nt_root_dir() {
   fi
 }
 
+## Print the path of the replay state file for the current shell environment
+nt_replay_file() {
+  printf '%s\n' "${TMPDIR:-/tmp}/nt-replay-${NT_REPLAY_SESSION:-$PPID}"
+}
+
+## Print replay note paths stored for the current shell environment
+nt_replay_paths() {
+  local -r file="$(nt_replay_file)"
+  [[ -f "${file}" ]] || return 0
+  local path
+  while IFS= read -r path; do
+    [[ -n "${path}" ]] || continue
+    printf '%s\n' "${path}"
+  done <"${file}"
+}
+
+## Replace the stored replay paths with absolute note paths
+## remaining arguments: absolute note paths
+nt_replay_save() {
+  [[ $# -gt 0 ]] || return 0
+  local -r file="$(nt_replay_file)"
+  local -r tmp="${file}.tmp.$$"
+  mkdir -p -- "$(dirname "${file}")" || return 1
+  printf '%s\n' "$@" >"${tmp}" || return 1
+  mv -f -- "${tmp}" "${file}"
+}
+
+## Print replay note paths relative to a root directory (or absolute)
+## ${1}: root directory
+## ${2}: "1" to print absolute paths
+nt_replay_output() {
+  local -r root="${1}"
+  local -r absolute="${2:-0}"
+  local path
+  while IFS= read -r path; do
+    [[ -n "${path}" && -e "${path}" ]] || continue
+    if [[ "${absolute}" == "1" ]]; then
+      printf '%s\n' "${path}"
+    else
+      realpath -m --relative-to="${root}" "${path}"
+    fi
+  done < <(nt_replay_paths)
+}
+
+## Replace or remove a stored replay path
+## ${1}: old absolute path
+## ${2}: new absolute path (empty to remove)
+nt_replay_replace_path() {
+  local -r old="${1}"
+  local -r new="${2:-}"
+  local -r file="$(nt_replay_file)"
+  [[ -f "${file}" ]] || return 0
+  local -r tmp="${file}.tmp.$$"
+  local path
+  : >"${tmp}" || return 1
+  while IFS= read -r path; do
+    [[ -n "${path}" ]] || continue
+    if [[ "${path}" == "${old}" ]]; then
+      [[ -n "${new}" ]] && printf '%s\n' "${new}" >>"${tmp}"
+    else
+      printf '%s\n' "${path}" >>"${tmp}"
+    fi
+  done <"${file}"
+  mv -f -- "${tmp}" "${file}"
+}
+
 ## Select note files with 'nt list' and optional 'fzf -m'
 ## Common list options are read from the global 'args' array
 nt_select_notes() {
   local -r nt="$(realpath "${BASH_SOURCE[0]}")"
+
+  if [[ "${args["--replay"]:-}" == "1" ]]; then
+    nt_replay_output "$(nt_root_dir)" "${args["--absolute"]:-0}"
+    return 0
+  fi
+
   local -a list_args=()
   [[ "${args["--no-match"]}" == "1" ]] && list_args+=(--no-match)
   [[ "${args["--absolute"]}" == "1" ]] && list_args+=(--absolute)
@@ -149,6 +251,7 @@ nt_select_notes() {
     [[ "${#listed[@]}" -eq 0 ]] && return 0
   fi
 
+  local -a selected=()
   if [[ "${args["--all"]}" != "1" && "${#listed[@]}" -gt 1 ]] && command -v fzf >/dev/null 2>&1; then
     local -a fzf_args=(-m)
     if [[ "${args["--no-preview"]}" != "1" ]]; then
@@ -179,35 +282,49 @@ nt_select_notes() {
       # Anchor the path and escape regex metacharacters with sed, so 'nt list'
       # (which filters with rg/grep) matches only this note and not substrings
       preview+=" | sed 's/[][\\\\.^\$*+?(){|}]/\\\\&/g')\$\""
-      preview="NT_TASK_SELECT=0 ${preview}"
+      preview="NT_TASK_SELECT=0 NT_NO_REPLAY_RECORD=1 ${preview}"
       fzf_args+=(--preview "${preview}")
     fi
 
     local picked
     picked="$(printf '%s\n' "${listed[@]}" | fzf "${fzf_args[@]}")" || return 0
     [[ -z "${picked}" ]] && return 0
-    local -a selected
-    mapfile -t selected <<<"${picked}"
+    local -a fzf_selected
+    mapfile -t fzf_selected <<<"${picked}"
     if [[ "${task_table}" == "1" ]]; then
       local line selected_path
-      for line in "${selected[@]}"; do
+      for line in "${fzf_selected[@]}"; do
         [[ -z "${line}" ]] && continue
         read -r selected_path _ <<<"${line}"
-        [[ -n "${selected_path}" ]] && printf '%s\n' "${selected_path}"
+        [[ -n "${selected_path}" ]] && selected+=("${selected_path}")
       done
     else
-      printf '%s\n' "${selected[@]}"
+      selected=("${fzf_selected[@]}")
     fi
   elif [[ "${task_table}" == "1" ]]; then
     local line selected_path
     for line in "${listed[@]}"; do
       [[ -z "${line}" ]] && continue
       read -r selected_path _ <<<"${line}"
-      [[ -n "${selected_path}" ]] && printf '%s\n' "${selected_path}"
+      [[ -n "${selected_path}" ]] && selected+=("${selected_path}")
     done
   else
-    printf '%s\n' "${listed[@]}"
+    selected=("${listed[@]}")
   fi
+
+  [[ "${#selected[@]}" -gt 0 ]] || return 0
+
+  if [[ "${NT_NO_REPLAY_RECORD:-}" != "1" ]]; then
+    local -r dir="$(nt_root_dir)"
+    local -a replay_paths=()
+    local path
+    for path in "${selected[@]}"; do
+      replay_paths+=("$(nt_note_path "${path}" "${dir}")") || return 1
+    done
+    nt_replay_save "${replay_paths[@]}" || return 1
+  fi
+
+  printf '%s\n' "${selected[@]}"
 }
 
 ## Delegate to 'nt <command> @task' forwarding common list options
@@ -228,6 +345,7 @@ nt_task_command() {
   [[ "${args["--no-match"]:-}" == "1" ]] && command_args+=(--no-match)
   [[ "${args["--absolute"]:-}" == "1" ]] && command_args+=(--absolute)
   [[ "${args["--hidden"]:-}" == "1" ]] && command_args+=(--hidden)
+  [[ "${args["--replay"]:-}" == "1" ]] && command_args+=(--replay)
   command_args+=("$@")
   if [[ -n "${args["expression"]:-}" ]]; then
     local -a words=()

@@ -17,10 +17,12 @@ for path in "${paths[@]}"; do
   IFS=$'\t' read -r status priority tags <<<"${metadata}"
 
   # Filter CLOSED tasks unless requested, or keep only CLOSED ones
-  if [[ "${args["--only-closed"]}" == "1" ]]; then
-    [[ "${status}" == "CLOSED" ]] || continue
-  elif [[ "${status}" == "CLOSED" && "${args["--closed"]}" != "1" ]]; then
-    continue
+  if [[ "${args["--replay"]}" != "1" ]]; then
+    if [[ "${args["--only-closed"]}" == "1" ]]; then
+      [[ "${status}" == "CLOSED" ]] || continue
+    elif [[ "${status}" == "CLOSED" && "${args["--closed"]}" != "1" ]]; then
+      continue
+    fi
   fi
 
   case "${status}" in
@@ -33,10 +35,14 @@ done
 [[ "${#rows[@]}" -eq 0 ]] && return 0
 
 # Order by status, then priority descending, then filename
-local sorted_output
-sorted_output="$(printf '%s\n' "${rows[@]}" | sort -t $'\t' -k1,1n -k2,2nr -k4,4V)" || return 1
 local -a sorted=()
-mapfile -t sorted <<<"${sorted_output}"
+if [[ "${args["--replay"]}" == "1" ]]; then
+  sorted=("${rows[@]}")
+else
+  local sorted_output
+  sorted_output="$(printf '%s\n' "${rows[@]}" | sort -t $'\t' -k1,1n -k2,2nr -k4,4V)" || return 1
+  mapfile -t sorted <<<"${sorted_output}"
+fi
 
 local row max_path=4
 if [[ "${args["--no-table"]}" != "1" ]]; then

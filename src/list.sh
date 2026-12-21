@@ -41,6 +41,11 @@ if [[ -n "${book}" ]]; then
   fi
 fi
 
+if [[ "${args["--replay"]}" == "1" ]]; then
+  nt_replay_output "${root}" "${args["--absolute"]:-0}"
+  return 0
+fi
+
 local no_match="${args["--no-match"]:-}"
 if [[ -n "${no_match}" && -z "${expression}" ]]; then
   printf 'nt: --no-match requires an expression\n' >&2

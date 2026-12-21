@@ -17,6 +17,9 @@ flags:
   short: -M
   help: Do not add the '.md' suffix to the filename
 
+- long: --replay
+  help: Replay notes picked by the previous command
+
 examples:
 - nt add
 - nt add foo bar toto

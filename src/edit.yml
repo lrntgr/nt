@@ -31,6 +31,9 @@ flags:
   short: -P
   help: Disable the fzf preview
 
+- long: --replay
+  help: Replay notes picked by the previous command
+
 examples:
 - nt edit
 - nt edit --absolute

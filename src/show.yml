@@ -43,6 +43,9 @@ flags:
 - long: --visual
   help: Show with VISUAL or EDITOR in read-only mode
 
+- long: --replay
+  help: Replay notes picked by the previous command
+
 examples:
 - nt show
 - nt show --absolute
