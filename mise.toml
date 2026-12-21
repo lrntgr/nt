@@ -4,6 +4,8 @@ shfmt = "3.14.1"
 bashly = { version = "2.0.0", depends = ["ruby"] }
 bats = "1.14.0"
 ruby = "4.0.10"
+git-cliff = "2.14.2"
+gh = "2.107.0"
 
 [settings]
 jobs = 1
@@ -11,7 +13,7 @@ jobs = 1
 [tasks.check]
 alias = "c"
 description = "Validate, then run shellcheck"
-run = "bashly validate && shellcheck nt"
+run = "bashly validate && shellcheck nt release.sh"
 
 [tasks.default]
 description = "Run format, generate, check, and test"
@@ -20,12 +22,17 @@ depends = ["format", "generate", "check", "test"]
 [tasks.format]
 alias = "f"
 description = "Format shell sources with shfmt"
-run = "shfmt -w -i 2 src"
+run = "shfmt -w -i 2 src release.sh"
 
 [tasks.generate]
 alias = "g"
 description = "Generate the nt script"
 run = "bashly generate"
+
+[tasks.release]
+description = "Generate release notes and publish a GitHub release"
+depends = ["generate", "test", "check"]
+run = "./release.sh"
 
 [tasks.test]
 alias = "t"
